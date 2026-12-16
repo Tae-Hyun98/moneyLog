@@ -30,11 +30,11 @@ export function AuthPanel({ signup = false }: { signup?: boolean }) {
       <button className="action w-full" disabled>
         {title}
       </button>
-      <div className="flex justify-between text-primary">
-        <Link href={signup ? "/login" : "/signup"}>
+      <div className="flex flex-wrap justify-between gap-3">
+        <Link className="text-link" href={signup ? "/login" : "/signup"}>
           {signup ? "로그인" : "회원가입"}
         </Link>
-        <Link href="/dashboard">대시보드 둘러보기 →</Link>
+        <Link className="text-link" href="/dashborad">대시보드 둘러보기</Link>
       </div>
     </Card>
   );

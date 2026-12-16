@@ -1,27 +1,32 @@
-"use client";
-
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { trend, won } from "@/lib/demo";
+import { trendFor, won } from "@/lib/demo";
 import { Card } from "@/components/ui/card";
 
-export function Trend() {
-  return <Card className="min-w-0">
-    <h2>월별 지출 추이</h2>
-    <p className="hint mt-1">최근 6개월 · 12월은 16일까지 집계</p>
-    <div className="mt-5 h-56" role="img" aria-label={trend.map(t=>t.month+" "+won(t.amount)).join(", ")}>
-      <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={trend} margin={{right:14,top:8}}>
-          <defs><linearGradient id="spend" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#397cff" stopOpacity={0.32}/>
-            <stop offset="100%" stopColor="#397cff" stopOpacity={0}/>
-          </linearGradient></defs>
-          <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4"/>
-          <XAxis dataKey="month" axisLine={false} tickLine={false} fontSize={12} stroke="var(--muted-foreground)" tickMargin={10}/>
-          <YAxis width={48} tickFormatter={v=>v/10000+"만"} axisLine={false} tickLine={false} fontSize={11} stroke="var(--muted-foreground)"/>
-          <Tooltip formatter={v=>won(Number(v))} contentStyle={{background:"var(--card)",border:"1px solid var(--border)",borderRadius:12}}/>
-          <Area name="지출" type="monotone" dataKey="amount" stroke="var(--primary)" strokeWidth={3} dot={{r:4,fill:"var(--card)"}} fill="url(#spend)"/>
-        </AreaChart>
-      </ResponsiveContainer>
-    </div>
-  </Card>;
+export function Trend({ today }: { today: { iso: string; month: number } }) {
+  const months = trendFor(today.month).reverse();
+  const peak = Math.max(1, ...months.map(point => point.amount));
+
+  return (
+    <Card className="min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2>월별 지출 비교</h2>
+        <time dateTime={today.iso} className="text-xs text-muted-foreground">
+          오늘({today.iso.replaceAll("-", ".")}) 기준
+        </time>
+      </div>
+      <ol className="mt-5 grid gap-1" aria-label="최근 6개월 지출 합계">
+        {months.map(({ month, amount }, index) => (
+          <li key={month} className={`group grid grid-cols-[2.25rem_1fr_auto] items-center gap-3 py-1.5 ${index === 0 ? "font-bold text-primary" : "font-medium"}`}>
+            <span>{month}</span>
+            <div aria-hidden="true" className="h-3 overflow-hidden rounded-sm bg-hover">
+              <div
+                className={`h-full rounded-sm ${index === 0 ? "bg-primary" : "bg-muted-foreground/65 group-hover:bg-muted-foreground"}`}
+                style={{ width: (amount / peak) * 100 + "%" }}
+              />
+            </div>
+            <span className="min-w-[6rem] text-right">{won(amount)}</span>
+          </li>
+        ))}
+      </ol>
+    </Card>
+  );
 }

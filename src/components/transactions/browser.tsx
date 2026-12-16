@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { transactions } from "@/lib/demo";
+import type { Transaction } from "@/types/transaction";
 import { Input } from "@/components/ui/input";
 import { TransactionList } from "./list";
 
-export function TransactionBrowser() {
+export function TransactionBrowser({ transactions }: { transactions: Transaction[] }) {
   const [query,setQuery] = useState("");
   const [type,setType] = useState("");
   const [category,setCategory] = useState("");
@@ -27,8 +27,8 @@ export function TransactionBrowser() {
         {Array.from(new Set(transactions.map(t=>t.category))).map(c=><option key={c}>{c}</option>)}
       </select>
     </div>
-    <div className="flex justify-between"><span className="hint">{rows.length}건</span>
-      <button className="text-primary" onClick={()=>{setQuery(""); setDate(""); setType(""); setCategory("");}}>필터 초기화</button>
+    <div className="flex items-center justify-between border-b pb-3"><span className="hint">{rows.length}건</span>
+      <button className="text-link py-1 text-[13px]" onClick={()=>{setQuery(""); setDate(""); setType(""); setCategory("");}}>필터 초기화</button>
     </div>
     <TransactionList rows={rows}/>
   </>;

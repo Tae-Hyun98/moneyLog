@@ -1,9 +1,13 @@
+import { BudgetPanel } from "@/components/budget/panel";
+import { getToday } from "@/lib/today";
 import { Card } from "@/components/ui/card";
 import { ThemeSelect } from "@/components/layout/theme";
 
-export default function Settings() {
+export default async function Settings() {
+  const today = await getToday();
   return <>
     <h1>설정</h1>
+    <Card className="max-w-xl"><BudgetPanel month={today.iso.slice(0, 7)}/></Card>
     <Card className="max-w-xl space-y-4">
       <ThemeSelect/>
       <p className="hint">선택한 모드는 이 브라우저에 저장됩니다.</p>

@@ -2,34 +2,44 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #f5f7fb;
-  --foreground: #142342;
+  --background: #f7f8fa;
+  --foreground: #19212d;
   --card: #fff;
-  --muted-foreground: #60718a;
-  --border: #e3e9f2;
-  --accent: #ebf2ff;
-  --primary: #215ce3;
-  --income: #087d68;
-  --expense: #d34054;
+  --muted-foreground: #606b7a;
+  --border: #e2e5ea;
+  --hover: #f1f3f6;
+  --accent: #e2ebff;
+  --primary: #2056c6;
+  --button: #1d50b5;
+  --button-hover: #163f94;
+  --button-text: #fff;
+  --income: #047454;
+  --expense: #c32f39;
 }
 .dark {
-  --background: #0b1221;
-  --foreground: #eef4ff;
-  --card: #141f34;
-  --muted-foreground: #a4b4cf;
-  --border: #293851;
-  --accent: #1c3359;
-  --primary: #87b3ff;
-  --income: #54dfbe;
-  --expense: #ff8995;
+  --background: #090909;
+  --foreground: #f0f0f1;
+  --card: #131313;
+  --muted-foreground: #a3a4a7;
+  --border: #2b2b2c;
+  --hover: #202021;
+  --accent: #192b48;
+  --primary: #78a8ff;
+  --button: #85afff;
+  --button-hover: #a4c4ff;
+  --button-text: #101b30;
+  --income: #50d3a2;
+  --expense: #ff7078;
 }
 @theme inline {
+  --font-sans: "Pretendard Variable", "Malgun Gothic", sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--foreground);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --color-hover: var(--hover);
   --color-accent: var(--accent);
   --color-primary: var(--primary);
   --color-income: var(--income);
@@ -37,16 +47,50 @@
 }
 @layer base {
   * { @apply border-border; }
-  body { @apply bg-background text-foreground text-sm antialiased; font-family: Arial, "Malgun Gothic", sans-serif; word-break: keep-all; }
-  h1 { @apply text-2xl sm:text-3xl font-bold tracking-tight; }
-  h2 { @apply text-lg font-bold tracking-tight; }
+  html:has(dialog:modal) { overflow: hidden; }
+  body {
+    @apply bg-background text-foreground font-sans text-sm antialiased;
+    word-break: keep-all;
+    letter-spacing: -.015em;
+    font-variant-numeric: tabular-nums;
+  }
+  h1 { @apply text-2xl sm:text-[28px] font-bold tracking-tight; }
+  h2 { @apply text-[17px] font-semibold tracking-tight; }
   button:enabled, select { cursor: pointer; }
-  :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
-  select { @apply rounded-lg border bg-card px-3 h-11; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+  input, select {
+    @apply h-11 min-w-0 w-full rounded-lg border bg-card px-3 text-base font-normal md:text-sm;
+    border-color: color-mix(in srgb, var(--foreground) 18%, var(--card));
+  }
+  input::placeholder { color: var(--muted-foreground); }
+  input:focus, select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--accent);
+    outline: none;
+  }
   label { @apply grid gap-2 font-medium; }
+  @media (prefers-reduced-motion: no-preference) {
+    a, button, input, select {
+      transition: background-color 140ms, color 140ms, border-color 140ms, box-shadow 140ms;
+    }
+  }
+  @media (hover: hover) {
+    input:not(:focus):hover, select:enabled:not(:focus):hover { border-color: var(--muted-foreground); }
+
+  }
 }
 @layer components {
-  .action { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 h-11 font-semibold text-white hover:bg-blue-700 disabled:opacity-60; }
-  .icon { @apply inline-flex size-10 items-center justify-center rounded-xl border bg-card hover:bg-accent; }
+  .action {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-4 h-10 font-semibold;
+    background: var(--button);
+    color: var(--button-text);
+  }
+  @media (hover: hover) {
+    .action:not(:disabled):hover { background: var(--button-hover); }
+  }
+  .action:not(:disabled):active { background: color-mix(in srgb, var(--button) 86%, black); }
+  .action:disabled { @apply bg-hover text-muted-foreground cursor-not-allowed; }
+  .icon { @apply inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-hover hover:text-foreground active:bg-accent; }
+  .text-link { @apply font-medium text-primary underline-offset-4 hover:underline active:text-foreground; }
   .hint { @apply text-muted-foreground text-sm; }
 }
