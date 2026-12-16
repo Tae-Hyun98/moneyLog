@@ -1,38 +1,79 @@
 # MoneyLog
 
-개인 가계부 UI 미리보기입니다. Node.js 24와 npm을 기준으로 구성했습니다.
+**이번 달에 얼마를 더 쓸 수 있는지** 보여 주는 반응형 개인 가계부입니다. 월 예산을 수입과 따로 설정하고, 남은 예산과 최근 6개월의 지출을 한눈에 비교할 수 있습니다.
 
-## 실행
+> 현재는 예시 거래로 동작하는 데모입니다. 예산과 테마는 사용 중인 브라우저에 저장됩니다. 로그인·회원가입과 거래 등록·수정 화면은 미리보기이며, 계정 생성과 거래 저장은 지원하지 않습니다.
 
-VS Code에서 이 폴더를 열고 터미널에서 실행합니다.
+## 빠른 시작
 
-```powershell
-npm.cmd ci
-npm.cmd run dev
+개발 환경은 Node.js 24와 npm을 기준으로 구성했습니다. 별도 환경 변수나 Supabase 계정 없이 실행할 수 있습니다.
+
+```bash
+git clone https://github.com/Tae-Hyun98/moneyLog.git
+cd moneyLog
+npm ci
+npm run dev
 ```
 
-처음 의존성을 설치할 때만 ci가 필요합니다. [대시보드](http://localhost:3000/)에서 시작합니다. 포트가 사용 중이면 터미널에 표시된 주소를 사용하세요.
+[로컬 대시보드](http://localhost:3000/)를 엽니다. 3000번 포트가 사용 중이면 터미널에 표시된 주소로 접속하세요. Windows PowerShell에서 `npm` 실행이 제한되면 `npm.cmd`를 사용할 수 있습니다.
 
-## 화면과 코드
+## 예산 기능 둘러보기
 
-| 주소                 | src/app 아래 경로                           |
-| -------------------- | ------------------------------------------- |
-| /login               | (auth)/login/page.tsx                       |
-| /signup              | (auth)/signup/page.tsx                      |
-| /                    | (dashboard)/page.tsx                        |
-| /dashborad           | (dashboard)/dashborad/page.tsx              |
-| /dashboard           | (dashboard)/dashboard/page.tsx              |
-| /transactions        | (dashboard)/transactions/page.tsx           |
-| /transactions/new    | (dashboard)/transactions/new/page.tsx       |
-| /transactions/1/edit | (dashboard)/transactions/[id]/edit/page.tsx |
-| /statistics          | (dashboard)/statistics/page.tsx             |
-| /settings            | (dashboard)/settings/page.tsx               |
+1. 대시보드에서 **예산 설정하기**를 누르고 매월 기본 예산을 **1,500,000원**으로 저장합니다.
+2. 예시 지출 988,000원을 기준으로 **남은 예산 512,000원**과 사용률 **65.9%**가 표시됩니다.
+3. **예산 변경 → 특정 월만 적용**에서 이번 달 예산을 **900,000원**으로 바꿉니다. 예산을 넘긴 **88,000원**이 초과 지출로 표시됩니다.
+4. **해당 월 예산 해제**를 누르면 기본 예산으로 돌아갑니다.
 
-- src/components/layout 관리 항목은 공통 메뉴, 브랜드, 화면 제목, 테마 전환입니다.
-- src/components/ui에는 shadcn/ui 구조에 맞춰 작성한 Card와 Input이 있습니다.
-- src/app/globals.css에서 두 테마의 색상을 관리합니다.
-- src/types/transaction.ts에서 거래 타입을 정의합니다.
-- src/lib/demo.ts에는 이번 달 예시 거래와 이전 5개월 지출 합계가 있습니다. 순수입은 수입에서 지출을 뺀 금액이고, 남은 예산은 월 예산에서 지출을 뺀 금액입니다.
-- 대시보드와 설정에서 기본 예산과 특정 월 예산을 관리합니다. 특정 월 예산을 우선 적용하며, 해제하면 기본 예산으로 돌아갑니다. 예산은 이 브라우저의 localStorage에만 저장됩니다.
+| 지표 | 계산 방법 | 예산 150만 원일 때 |
+| --- | --- | ---: |
+| 남은 예산 | 월 예산 − 지출 | 512,000원 |
+| 예산 사용률 | 지출 ÷ 월 예산 × 100 | 65.9% |
+| 순수입 | 수입 − 지출 | 2,562,000원 |
 
-테마는 브라우저에 저장됩니다. 거래 검색과 필터는 예시 데이터에만 적용됩니다. 로그인, 회원가입, 거래 저장은 비활성 상태입니다. Supabase 연결이나 환경변수 설정은 필요하지 않습니다.
+월 예산을 바꿔도 순수입은 그대로입니다. 사용률은 80% 미만이면 파란색, 80% 이상이면 주황색, 100%부터는 빨간색으로 표시됩니다.
+
+## 화면별 기능
+
+| 화면 | 경로 | 주요 기능 |
+| --- | --- | --- |
+| 대시보드 | `/` | 월 예산, 수입·지출·순수입, 최근 거래 확인 |
+| 거래 내역 | `/transactions` | 거래명 검색, 날짜·유형·카테고리 필터 |
+| 통계 | `/statistics` | 최근 6개월 지출 비교, 이번 달 카테고리별 금액과 비율 |
+| 설정 | `/settings` | 기본·월별 예산 관리, 라이트·다크·시스템 테마 선택 |
+| 거래 등록·수정 | `/transactions/new`, `/transactions/[id]/edit` | 입력 화면 미리보기 |
+| 로그인·회원가입 | `/login`, `/signup` | 인증 화면 미리보기 |
+
+로고는 `/`, 대시보드 메뉴는 `/dashborad`로 연결됩니다. 기존 주소인 `/dashboard`에서도 같은 화면을 볼 수 있습니다.
+
+## 기술과 코드 구조
+
+Next.js 16 App Router, React 19, TypeScript를 사용합니다. 화면은 서버 컴포넌트를 기본으로 구성하고, 예산 편집·테마 전환·거래 검색 등 사용자 입력이 필요한 부분에 클라이언트 컴포넌트를 사용합니다.
+
+- **스타일**은 Tailwind CSS 4와 shadcn/ui 구조의 공통 컴포넌트로 관리합니다. 아이콘은 Lucide React, 글꼴은 Pretendard Variable을 사용합니다.
+- **예산**은 브라우저의 `localStorage`에 기본값과 월별 값을 나눠 저장합니다. 특정 월에 설정한 금액이 기본값보다 우선하며, 다른 기기와 동기화되지 않습니다.
+- **거래와 통계**는 한국 시간(`Asia/Seoul`)을 기준으로 예시 거래의 날짜와 차트의 월을 정합니다. 페이지를 여는 날짜에 따라 월 표시는 바뀌지만 예시 금액은 고정입니다.
+
+| 코드 위치 | 역할 |
+| --- | --- |
+| [src/app](src/app) | 화면별 경로, 공통 레이아웃, 로딩·오류 화면 |
+| [src/components/budget](src/components/budget) | 예산 다이얼로그, 사용률 표시, 브라우저 저장 |
+| [src/components/statistics](src/components/statistics) | 월별 지출과 카테고리별 비율 그래프 |
+| [src/components/transactions](src/components/transactions) | 거래 목록, 필터, 등록·수정 폼 |
+| [src/app/globals.css](src/app/globals.css) | 테마 색상과 공통 스타일 |
+| [src/lib/demo.ts](src/lib/demo.ts) | 예시 거래와 월별·카테고리별 집계 |
+| [src/lib/today.ts](src/lib/today.ts) | 한국 시간 기준 날짜 계산 |
+
+## 개발 명령어
+
+| 명령어 | 용도 |
+| --- | --- |
+| `npm run dev` | 개발 서버 실행 |
+| `npm run typecheck` | TypeScript 타입 검사 |
+| `npm run build` | 배포용 빌드 생성 |
+| `npm start` | 빌드한 앱 실행 |
+
+## 다음 개발 계획
+
+- Supabase Auth로 회원가입과 로그인 연결
+- Supabase PostgreSQL에 사용자별 거래와 예산 저장
+- 저장된 거래를 기준으로 대시보드와 통계 집계
