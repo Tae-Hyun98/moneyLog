@@ -1,5 +1,5 @@
-import { Editor } from "@/components/transactions/editor";
+import { Ledger } from "@/components/transactions/ledger";
 
-export default function NewTransaction() {
-  return <Editor/>;
+export default function Page() {
+  return <Ledger view="new"/>;
 }

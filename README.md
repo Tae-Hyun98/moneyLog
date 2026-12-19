@@ -2,7 +2,7 @@
 
 **이번 달에 얼마를 더 쓸 수 있는지** 보여 주는 반응형 개인 가계부입니다. 월 예산을 수입과 따로 설정하고, 남은 예산과 최근 6개월의 지출을 한눈에 비교할 수 있습니다.
 
-> 현재는 예시 거래로 동작하는 데모입니다. 예산과 테마는 사용 중인 브라우저에 저장됩니다. 로그인·회원가입과 거래 등록·수정 화면은 미리보기이며, 계정 생성과 거래 저장은 지원하지 않습니다.
+> 계정 없이 데모에서 거래를 등록·수정·삭제할 수 있습니다. 데모 거래는 사용 중인 브라우저에만 저장됩니다. Supabase를 연결하면 로그인한 사용자의 거래를 PostgreSQL에서 관리합니다.
 
 ## 빠른 시작
 
@@ -17,7 +17,33 @@ npm run dev
 
 [로컬 대시보드](http://localhost:3000/)를 엽니다. 3000번 포트가 사용 중이면 터미널에 표시된 주소로 접속하세요. Windows PowerShell에서 `npm` 실행이 제한되면 `npm.cmd`를 사용할 수 있습니다.
 
+## 데모에서 거래 관리하기
+
+1. **예시 거래 포함**을 끄면 직접 등록한 거래만 목록과 통계에 반영됩니다. 예시 거래는 삭제되지 않습니다.
+2. **거래 등록**에서 수입 또는 지출을 고르고 양의 정수 금액을 입력합니다. 저장하면 거래 내역으로 이동합니다.
+3. 거래 행을 선택해 내용을 수정하거나 **삭제 → 거래 삭제**로 해당 거래를 지울 수 있습니다. 삭제한 거래는 복구할 수 없습니다.
+
+예시 거래는 첫 변경 시점의 날짜로 고정됩니다. 예시를 수정해도 예시로 분류됩니다. 브라우저의 사이트 데이터를 지우면 직접 입력한 거래도 사라집니다. 데모 거래는 Supabase에 자동으로 올라가지 않습니다.
+
+## Supabase 연결하기 (선택)
+
+환경 변수를 모두 비워 두면 데모로 실행됩니다. 실제 인증을 사용하려면 다음 순서로 설정하세요.
+
+1. Supabase에서 이메일 로그인은 유지하고 **Allow new users to sign up**을 끕니다. Authentication → Users에서 전용 일반 사용자를 생성하고 이메일을 확인합니다.
+2. SQL Editor에서 [거래 테이블과 접근 정책](supabase/migrations/202612190001_transactions.sql)을 한 번 실행합니다. Authentication의 Site URL을 앱 주소로 설정합니다. 로컬 기본값은 `http://localhost:3000`입니다.
+3. [.env.example](.env.example)을 프로젝트 루트의 `.env.local`로 복사합니다. `NEXT_PUBLIC_SUPABASE_URL`에는 프로젝트 HTTPS 주소를, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`에는 공개 키(`sb_publishable_`로 시작)를 넣습니다. 관리자 키는 사용하지 않습니다.
+4. `MONEYLOG_MASTER_ID`와 `MONEYLOG_MASTER_PASSWORD`에 로컬 로그인 정보를 설정합니다. `MONEYLOG_AUTH_UID`, `MONEYLOG_AUTH_EMAIL`, `MONEYLOG_AUTH_PASSWORD`에는 전용 Supabase 사용자의 UID, 이메일, 별도의 긴 비밀번호를 설정합니다.
+5. `npm run dev`로 실행합니다. Supabase 연결 시 로컬 개발 서버에서만 지정된 계정으로 로그인할 수 있습니다. 프로덕션에서는 이 로그인 방식이 비활성화됩니다.
+
+예산은 같은 브라우저에서도 데모와 각 계정별로 구분됩니다. 브라우저 저장소는 기기를 공유하는 사용자에게 노출될 수 있으며 서버에 백업되지 않습니다. 테마는 브라우저에서 공통으로 사용합니다.
+
+### 거래 데이터 구조
+
+`public.transactions`는 거래마다 UUID를 부여하고 `user_id`로 인증 계정과 연결합니다. 거래일과 생성 시각을 분리하며, 금액은 원 단위 정수로 수입은 양수, 지출은 음수입니다. 거래명은 100자, 메모는 500자까지 입력할 수 있습니다. 사용자와 거래일을 기준으로 인덱스를 두고 행 수준 보안(RLS)으로 본인 거래만 읽고 변경하도록 제한합니다.
+
 ## 예산 기능 둘러보기
+
+아래 금액은 처음 실행한 데모에서 예시 거래를 포함한 경우입니다.
 
 1. 대시보드에서 **예산 설정하기**를 누르고 매월 기본 예산을 **1,500,000원**으로 저장합니다.
 2. 예시 지출 988,000원을 기준으로 **남은 예산 512,000원**과 사용률 **65.9%**가 표시됩니다.
@@ -37,11 +63,11 @@ npm run dev
 | 화면 | 경로 | 주요 기능 |
 | --- | --- | --- |
 | 대시보드 | `/` | 월 예산, 수입·지출·순수입, 최근 거래 확인 |
-| 거래 내역 | `/transactions` | 거래명 검색, 날짜·유형·카테고리 필터 |
+| 거래 내역 | `/transactions` | 거래명·메모 검색, 날짜·유형·카테고리 필터 |
 | 통계 | `/statistics` | 최근 6개월 지출 비교, 이번 달 카테고리별 금액과 비율 |
 | 설정 | `/settings` | 기본·월별 예산 관리, 라이트·다크·시스템 테마 선택 |
-| 거래 등록·수정 | `/transactions/new`, `/transactions/[id]/edit` | 입력 화면 미리보기 |
-| 로그인·회원가입 | `/login`, `/signup` | 인증 화면 미리보기 |
+| 거래 등록·수정 | `/transactions/new`, `/transactions/[id]/edit` | 거래 입력, 수정, 삭제 확인 |
+| 로그인 | `/login` | 로컬 전용 계정 로그인. 회원가입은 중지되어 있습니다. |
 
 로고는 `/`, 대시보드 메뉴는 `/dashborad`로 연결됩니다. 기존 주소인 `/dashboard`에서도 같은 화면을 볼 수 있습니다.
 
@@ -51,7 +77,7 @@ Next.js 16 App Router, React 19, TypeScript를 사용합니다. 화면은 서버
 
 - **스타일**은 Tailwind CSS 4와 shadcn/ui 구조의 공통 컴포넌트로 관리합니다. 아이콘은 Lucide React, 글꼴은 Pretendard Variable을 사용합니다.
 - **예산**은 브라우저의 `localStorage`에 기본값과 월별 값을 나눠 저장합니다. 특정 월에 설정한 금액이 기본값보다 우선하며, 다른 기기와 동기화되지 않습니다.
-- **거래와 통계**는 한국 시간(`Asia/Seoul`)을 기준으로 예시 거래의 날짜와 차트의 월을 정합니다. 페이지를 여는 날짜에 따라 월 표시는 바뀌지만 예시 금액은 고정입니다.
+- **거래와 통계**는 한국 시간(`Asia/Seoul`) 기준으로 이번 달과 이전 5개월을 표시합니다. 거래일이 속한 월의 첫날부터 마지막 날까지 집계합니다.
 
 | 코드 위치 | 역할 |
 | --- | --- |
@@ -60,7 +86,8 @@ Next.js 16 App Router, React 19, TypeScript를 사용합니다. 화면은 서버
 | [src/components/statistics](src/components/statistics) | 월별 지출과 카테고리별 비율 그래프 |
 | [src/components/transactions](src/components/transactions) | 거래 목록, 필터, 등록·수정 폼 |
 | [src/app/globals.css](src/app/globals.css) | 테마 색상과 공통 스타일 |
-| [src/lib/demo.ts](src/lib/demo.ts) | 예시 거래와 월별·카테고리별 집계 |
+| [src/lib/demo.ts](src/lib/demo.ts) | 브라우저 데모 데이터 및 예시 거래 |
+| [src/lib/ledger.ts](src/lib/ledger.ts) | 거래 검증과 월별·카테고리별 집계 |
 | [src/lib/today.ts](src/lib/today.ts) | 한국 시간 기준 날짜 계산 |
 
 ## 개발 명령어
@@ -74,6 +101,4 @@ Next.js 16 App Router, React 19, TypeScript를 사용합니다. 화면은 서버
 
 ## 다음 개발 계획
 
-- Supabase Auth로 회원가입과 로그인 연결
-- Supabase PostgreSQL에 사용자별 거래와 예산 저장
-- 저장된 거래를 기준으로 대시보드와 통계 집계
+- 브라우저에 저장한 예산의 계정별 동기화

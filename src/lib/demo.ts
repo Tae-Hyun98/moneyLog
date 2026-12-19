@@ -1,3 +1,4 @@
+import { monthKey, validEntry } from "./ledger";
 import type { Transaction } from "@/types/transaction";
 
 const samples = [
@@ -10,20 +11,30 @@ const samples = [
   { id:"7", day:1, title:"급여", category:"급여", amount:3200000 },
 ];
 
-export function transactionsFor(iso: string): Transaction[] {
+export function sampleRows(iso: string): Transaction[] {
   const dayOfMonth = Number(iso.slice(-2));
-  return samples.map(({ day, ...item }) => ({
-    ...item,
+  const rows = samples.map(({ day, ...item }) => ({
+    ...item, memo: "",
     date: iso.slice(0, 8) + String(Math.min(day, dayOfMonth)).padStart(2, "0"),
     title: item.category === "급여" ? Number(iso.slice(5, 7)) + "월 급여" : item.title,
   }));
+  const history = [1100000, 1420000, 1180000, 1620000, 1290000].map((amount, i) => ({
+    id: String(i + 8), date: monthKey(iso, -i - 1) + "-01", title: "월 지출 예시",
+    amount: -amount, category: "기타", memo: "",
+  }));
+  return [...rows, ...history];
 }
 
-export const won = (value: number) => value.toLocaleString("ko-KR") + "원";
-export const income = samples.reduce((sum,t) => sum + Math.max(t.amount,0),0);
-export const expense = samples.reduce((sum,t) => sum - Math.min(t.amount,0),0);
-export const trendFor = (month: number) => [1290000, 1620000, 1180000, 1420000, 1100000, expense]
-  .map((amount,i) => ({ month: ((month + i + 6) % 12 + 1)+"월", amount }));
-export const categories = ["주거","쇼핑","식비","교통"].map(category => ({
-  category, amount: samples.filter(t => t.category === category).reduce((sum,t) => sum - t.amount,0)
-}));
+export const isSample = (id: string) => /^\d+$/.test(id);
+export const demoKey = "moneylog:transactions:v1";
+export type Demo = { rows: Transaction[]; showSamples: boolean };
+
+export function readDemo(raw: string | null, today: string): Demo {
+  if (raw === null) return { rows: sampleRows(today), showSamples: true };
+  const data: Demo = JSON.parse(raw);
+  if (!data || typeof data.showSamples !== "boolean" || !Array.isArray(data.rows)
+    || !data.rows.every(row => validEntry(row) && typeof row.id === "string" && /^[\da-f-]+$/i.test(row.id))) {
+    throw new Error("거래 내역을 읽을 수 없습니다.");
+  }
+  return data;
+}

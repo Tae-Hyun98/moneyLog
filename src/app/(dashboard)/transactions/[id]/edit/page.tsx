@@ -1,12 +1,5 @@
-import { notFound } from "next/navigation";
-import { Editor } from "@/components/transactions/editor";
-import { transactionsFor } from "@/lib/demo";
-import { getToday } from "@/lib/today";
+import { Ledger } from "@/components/transactions/ledger";
 
-export default async function EditTransaction({ params }: { params: Promise<{ id:string }> }) {
-  const { id } = await params;
-  const today = await getToday();
-  const item = transactionsFor(today.iso).find(t => t.id === id);
-  if (!item) notFound();
-  return <Editor item={item}/>;
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  return <Ledger view="edit" id={(await params).id}/>;
 }

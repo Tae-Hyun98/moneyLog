@@ -1,4 +1,4 @@
-import { won } from "@/lib/demo";
+import { won } from "@/lib/money";
 
 export function SignedAmount({ value }: { value: number }) {
   const color = value < 0 ? "text-expense" : value > 0 ? "text-income" : "text-foreground";

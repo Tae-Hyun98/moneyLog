@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
+import { AmountInput } from "@/components/ui/amount-input";
 import { Input } from "@/components/ui/input";
-import { won } from "@/lib/demo";
+import { won } from "@/lib/money";
 import { useBudget } from "./use-budget";
 
 type Props = {
@@ -8,29 +9,6 @@ type Props = {
   custom: boolean;
   close: (notice?: string) => void;
 };
-
-function formatBudget(event: FormEvent<HTMLInputElement>) {
-  const input = event.currentTarget;
-  const raw = input.value;
-  if (/[^0-9,]/.test(raw)) return;
-
-  const digits = raw.replaceAll(",", "");
-  const formatted = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  if (formatted === raw) return;
-
-  // 쉼표가 추가되거나 사라져도 커서 앞의 숫자 개수를 유지합니다.
-  const start = input.selectionStart ?? raw.length;
-  const count = raw.slice(0, start).replaceAll(",", "").length;
-  let caret = 0;
-  for (let seen = 0; seen < count; caret++) {
-    if (formatted[caret] !== ",") seen++;
-  }
-  if (formatted[caret] === "," && (event.nativeEvent as InputEvent).inputType === "deleteContentForward") {
-    caret++;
-  }
-  input.value = formatted;
-  input.setSelectionRange(caret, caret);
-}
 
 export function BudgetEditor({ month, custom, close }: Props) {
   const [scope, setScope] = useState(custom ? "month" : "default");
@@ -76,8 +54,7 @@ export function BudgetEditor({ month, custom, close }: Props) {
             onChange={event => setPeriod(event.target.value)}/>
         </label>}
         <label>예산 금액 (원)
-          <Input key={monthly ? period : "default"} name="amount" inputMode="numeric"
-            onInput={formatBudget}
+          <AmountInput key={monthly ? period : "default"} name="amount"
             defaultValue={target.amount?.toLocaleString("ko-KR") ?? ""}
             placeholder="예) 1,500,000" required />
         </label>

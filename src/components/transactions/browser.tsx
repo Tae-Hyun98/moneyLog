@@ -11,13 +11,13 @@ export function TransactionBrowser({ transactions }: { transactions: Transaction
   const [category,setCategory] = useState("");
   const [date,setDate] = useState("");
   const rows = transactions.filter(t =>
-    t.title.includes(query.trim()) && (!date || t.date === date) &&
+    (t.title.includes(query.trim()) || t.memo.includes(query.trim())) && (!date || t.date === date) &&
     (!category || category === t.category) &&
     (!type || (type === "수입") === (t.amount > 0))
   );
   return <>
     <div className="mb-4 grid grid-cols-2 gap-2 xl:grid-cols-4">
-      <Input aria-label="거래명 검색" placeholder="거래명 검색" value={query} onChange={e=>setQuery(e.target.value)}/>
+      <Input aria-label="거래명 검색" placeholder="거래명·메모 검색" value={query} onChange={e=>setQuery(e.target.value)}/>
       <Input aria-label="거래일" type="date" value={date} onChange={e=>setDate(e.target.value)} className="min-w-0"/>
       <select aria-label="거래 유형" value={type} onChange={e=>setType(e.target.value)}>
         <option value="">전체 유형</option><option>수입</option><option>지출</option>

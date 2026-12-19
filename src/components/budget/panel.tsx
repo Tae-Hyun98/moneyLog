@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { X } from "lucide-react";
-import { won } from "@/lib/demo";
+import { usageLabel, won } from "@/lib/money";
 import { BudgetEditor } from "./editor";
 import { useBudget } from "./use-budget";
 
@@ -48,7 +48,7 @@ export function BudgetPanel({ month, spent }: { month: string; spent?: number })
             <div className="h-full rounded-full bg-current" style={{ width: Math.min(usage, 100) + "%" }}/>
           </div>
           <p className={`mt-2 font-semibold ${tone}`}>
-            예산의 {usage.toFixed(1)}% 사용
+            예산의 {usageLabel(spent, budget)} 사용
             {remaining < 0 ? " · 예산 초과" : remaining === 0 ? " · 전액 사용" : usage >= 80 ? " · 20% 이하 남음" : ""}
           </p>
         </>

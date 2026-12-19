@@ -1,4 +1,5 @@
-import { useSyncExternalStore } from "react";
+import { BudgetOwner } from "./owner";
+import { useContext, useSyncExternalStore } from "react";
 
 const changed = "moneylog:budget-change";
 
@@ -21,7 +22,8 @@ function read(key: string) {
 }
 
 export function useBudget(period: string) {
-  const key = "moneylog:budget:" + period;
+  const owner = useContext(BudgetOwner);
+  const key = owner ? `moneylog:budget:${owner}:${period}` : "moneylog:budget:" + period;
   const amount = useSyncExternalStore<number | null | undefined>(
     subscribe, () => read(key), () => undefined
   );

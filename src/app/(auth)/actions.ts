@@ -1,0 +1,34 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { authClient, localMaster } from "@/lib/supabase/server";
+
+type State = { error?: string; username?: string };
+
+export async function authenticate(_previous: State, form: FormData): Promise<State> {
+  const username = String(form.get("username") ?? "").trim();
+  const master = await localMaster();
+  const invalid = { username, error: "아이디 또는 비밀번호를 확인해 주세요." };
+  if (!master || username !== master.username || form.get("password") !== master.password) {
+    return invalid;
+  }
+
+  const client = await authClient(true);
+  if (!client) return invalid;
+  try {
+    const { data, error } = await client.auth.signInWithPassword({
+      email: master.email,
+      password: master.authPassword,
+    });
+    if (error || !data.session) return { username, error: "인증 서버 연결과 계정 설정을 확인해 주세요." };
+    if (data.user.id !== master.uid) {
+      await client.auth.signOut({ scope: "local" });
+      return invalid;
+    }
+  } catch {
+    return { username, error: "인증 서비스에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요." };
+  }
+  revalidatePath("/", "layout");
+  redirect("/dashborad");
+}

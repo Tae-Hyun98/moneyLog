@@ -1,10 +1,11 @@
+import { currentUser } from "@/lib/supabase/server";
 import { BudgetPanel } from "@/components/budget/panel";
 import { getToday } from "@/lib/today";
 import { Card } from "@/components/ui/card";
 import { ThemeSelect } from "@/components/layout/theme";
 
 export default async function Settings() {
-  const today = await getToday();
+  const [today, user] = await Promise.all([getToday(), currentUser()]);
   return <>
     <h1>설정</h1>
     <Card className="max-w-xl"><BudgetPanel month={today.iso.slice(0, 7)}/></Card>
@@ -12,6 +13,6 @@ export default async function Settings() {
       <ThemeSelect/>
       <p className="hint">선택한 모드는 이 브라우저에 저장됩니다.</p>
     </Card>
-    <Card className="max-w-xl space-y-3"><h2>프로필</h2><p className="hint">예시 사용자 · demo@example.com</p></Card>
+    <Card className="max-w-xl space-y-3"><h2>프로필</h2><p className="hint break-all">{user ? user.username : "예시 사용자 · demo@example.com"}</p></Card>
   </>;
 }

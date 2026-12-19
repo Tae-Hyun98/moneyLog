@@ -1,11 +1,18 @@
+import { redirect } from "next/navigation";
+import { authConfig } from "@/lib/supabase/config";
+import { currentUser } from "@/lib/supabase/server";
+import { BudgetOwner } from "@/components/budget/owner";
+import { Logout } from "@/components/auth/logout";
 import Link from "next/link";
 import { LogIn } from "lucide-react";
 import { Brand } from "@/components/layout/brand";
 import { Navigation } from "@/components/layout/navigation";
 import { ThemeButton } from "@/components/layout/theme";
 
-export default function Layout({ children }: { children: React.ReactNode }) {
-  return <>
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  const user = await currentUser();
+  if (authConfig() && !user) redirect("/login");
+  return <BudgetOwner value={user?.id ?? null} key={user?.id ?? 'demo'}>
     <aside className="fixed inset-x-0 bottom-0 z-20 border-t bg-card md:inset-y-0 md:w-56 md:border-t-0 md:border-r">
       <div className="hidden h-16 items-center px-7 md:flex"><Brand/></div>
       <Navigation/>
@@ -15,12 +22,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <div className="md:hidden"><Brand/></div>
         <span className="hidden font-medium text-muted-foreground md:block">내 가계부</span>
         <div className="flex items-center gap-1">
-          <span className="mr-1 border-r pr-3 text-xs text-muted-foreground">예시 데이터</span>
+          <span className="mr-1 border-r pr-3 text-xs text-muted-foreground">{user ? "내 계정" : "데모"}</span>
           <ThemeButton/>
-          <Link href="/login" className="icon" aria-label="로그인"><LogIn size={18}/></Link>
+          {user ? <Logout/> : <Link href="/login" className="icon" aria-label="로그인"><LogIn size={18}/></Link>}
         </div>
       </header>
       <main className="mx-auto max-w-[1200px] space-y-5 px-4 pt-7 pb-32 sm:px-8 xl:px-12 xl:pt-10 md:pb-12">{children}</main>
     </div>
-  </>;
+  </BudgetOwner>;
 }
