@@ -3,6 +3,7 @@
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+import { Select } from "@/components/ui/select";
 
 export function ThemeButton() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -16,11 +17,10 @@ export function ThemeSelect() {
   const { theme, setTheme } = useTheme();
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
-  return <label>화면 모드
-    <select disabled={!ready} value={ready ? theme : "system"} onChange={e => setTheme(e.target.value)}>
-      <option value="system">기기 설정 따르기</option>
-      <option value="light">라이트 모드</option>
-      <option value="dark">다크 모드</option>
-    </select>
-  </label>;
+  return <Select label="화면 모드" disabled={!ready} value={ready ? theme : "system"} onChange={setTheme}
+    options={[
+      { value: "system", label: "기기 설정 따르기" },
+      { value: "light", label: "라이트 모드" },
+      { value: "dark", label: "다크 모드" },
+    ]}/>;
 }

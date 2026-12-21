@@ -11,11 +11,14 @@ export function BudgetPanel({ month, spent }: { month: string; spent?: number })
   const titleId = useId();
   const [session, setSession] = useState(0);
   const [message, setMessage] = useState("");
-  const { amount: base } = useBudget("default");
+  const { amount: base, status } = useBudget("default");
   const { amount: override } = useBudget(month);
   const budget = override ?? base;
   const title = Number(month.slice(-2)) + "월 예산";
 
+  if (status === "error") {
+    return <p role="alert" className="text-expense">계정 예산을 불러오지 못했습니다. 새로고침해 주세요.</p>;
+  }
   if (base === undefined || override === undefined) {
     return <p className="hint py-4" role="status">예산을 불러오는 중입니다.</p>;
   }
@@ -58,6 +61,7 @@ export function BudgetPanel({ month, spent }: { month: string; spent?: number })
           <p className="hint">매월 기본 예산 {base ? won(base) : "미설정"}{override ? " · 이번 달 별도 적용" : ""}</p>
         </div>
       )}
+      {status === "local" && <p className="hint mt-3">예산 테이블 연결 전까지 이 브라우저에만 저장됩니다.</p>}
       {message && <p className="hint mt-3" role="status">{message}</p>}
       <dialog
         ref={dialog}

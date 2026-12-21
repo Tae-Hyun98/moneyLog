@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { authConfig } from "@/lib/supabase/config";
 import { currentUser } from "@/lib/supabase/server";
 import { BudgetOwner } from "@/components/budget/owner";
+import { loadBudgets } from "@/lib/supabase/budgets";
 import { Logout } from "@/components/auth/logout";
 import Link from "next/link";
 import { LogIn } from "lucide-react";
@@ -12,7 +13,7 @@ import { ThemeButton } from "@/components/layout/theme";
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   if (authConfig() && !user) redirect("/login");
-  return <BudgetOwner value={user?.id ?? null} key={user?.id ?? 'demo'}>
+  return <BudgetOwner value={user ? await loadBudgets(user.id) : null} key={user?.id ?? 'demo'}>
     <aside className="fixed inset-x-0 bottom-0 z-20 border-t bg-card md:inset-y-0 md:w-56 md:border-t-0 md:border-r">
       <div className="hidden h-16 items-center px-7 md:flex"><Brand/></div>
       <Navigation/>

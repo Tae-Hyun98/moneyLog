@@ -3,6 +3,8 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
+import { Select } from "@/components/ui/select";
 import { AmountInput } from "@/components/ui/amount-input";
 import { Trash2 } from "lucide-react";
 import { categories, validEntry } from "@/lib/ledger";
@@ -17,6 +19,7 @@ export function Editor({ item, today, demo, save }: Props) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const [pending, setPending] = useState(false);
+  const [date, setDate] = useState(item?.date ?? today);
   const [error, setError] = useState("");
 
   async function commit(entry: Omit<Transaction, "id"> | null) {
@@ -59,17 +62,15 @@ export function Editor({ item, today, demo, save }: Props) {
     <form onSubmit={submit} className="space-y-5">
       <fieldset disabled={pending} className="grid min-w-0 gap-4">
         <div className="grid grid-cols-2 gap-3">
-          <label>유형<select name="type" defaultValue={item && item.amount > 0 ? "income" : "expense"}>
-            <option value="expense">지출</option><option value="income">수입</option>
-          </select></label>
-          <label>카테고리<select name="category" defaultValue={item?.category}>
-            {categories.map(c => <option key={c}>{c}</option>)}
-          </select></label>
+          <Select label="유형" name="type" defaultValue={item && item.amount > 0 ? "income" : "expense"}
+            options={[{ value: "expense", label: "지출" }, { value: "income", label: "수입" }]}/>
+          <Select label="카테고리" name="category" defaultValue={item?.category}
+            options={categories.map(value => ({ value, label: value }))}/>
         </div>
         <label>거래명<Input name="title" defaultValue={item?.title} required maxLength={100} placeholder="예) 점심 식사"/></label>
         <label>금액 (원)<AmountInput name="amount" required placeholder="0"
           defaultValue={item && Math.abs(item.amount).toLocaleString("ko-KR")}/></label>
-        <label>날짜<Input name="date" type="date" required defaultValue={item?.date ?? today}/></label>
+        <DatePicker label="날짜" name="date" today={today} value={date} onChange={setDate}/>
         <label>메모<Input name="memo" maxLength={500} defaultValue={item?.memo} placeholder="선택 사항"/></label>
       </fieldset>
       {error && <p role="alert" className="text-expense">{error}</p>}

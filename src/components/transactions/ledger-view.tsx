@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { changeTransaction } from "@/app/(dashboard)/transactions/actions";
-import { Summary } from "@/components/dashboard/summary";
+import { Dashboard } from "@/components/dashboard/dashboard";
+import { expenseError, planKey, type FixedExpense } from "@/lib/monthly-plan";
 import { Trend } from "@/components/statistics/trend";
 import { Breakdown } from "@/components/statistics/breakdown";
 import { Card } from "@/components/ui/card";
@@ -12,22 +13,23 @@ import { summarize } from "@/lib/ledger";
 import type { Transaction } from "@/types/transaction";
 import { TransactionBrowser } from "./browser";
 import { Editor } from "./editor";
-import { TransactionList } from "./list";
 
 export type Screen = "dashboard" | "statistics" | "list" | "edit" | "new";
-type Props = { view: Screen; today: string; rows: Transaction[] | null; id?: string };
+type Props = { view: Screen; today: string; rows: Transaction[] | null; id?: string; expenses: FixedExpense[] | null };
 
 function subscribe(refresh: () => void) {
   window.addEventListener("storage", refresh);
   window.addEventListener(demoKey, refresh);
+  window.addEventListener(planKey, refresh);
   return () => {
     window.removeEventListener("storage", refresh);
     window.removeEventListener(demoKey, refresh);
+    window.removeEventListener(planKey, refresh);
   };
 }
 
-function snapshot() {
-  try { return localStorage.getItem(demoKey); }
+function snapshot(key = demoKey) {
+  try { return localStorage.getItem(key); }
   catch { return false; }
 }
 
@@ -38,6 +40,7 @@ export function LedgerView(props: Props) {
 
 function DemoLedger(props: Props) {
   const raw = useSyncExternalStore<string | null | false | undefined>(subscribe, snapshot, () => undefined);
+  const plan = useSyncExternalStore(subscribe, () => props.view === "dashboard" ? snapshot(planKey) : null, () => null);
   const [error, setError] = useState("");
   if (raw === undefined) return <p role="status">거래를 불러오는 중입니다.</p>;
   let demo: Demo;
@@ -74,6 +77,11 @@ function DemoLedger(props: Props) {
   const entries = demo.rows.filter(row => demo.showSamples || !isSample(row.id))
     .sort((a, b) => b.date.localeCompare(a.date));
 
+  let expenses: FixedExpense[] | null = null;
+  try {
+    const items = typeof plan === "string" ? JSON.parse(plan).expenses : [];
+    if (plan !== false && !expenseError(items)) expenses = items;
+  } catch { /* 고정비를 읽지 못해도 거래 내역은 표시합니다. */ }
   return <>
     {props.view !== "edit" && props.view !== "new" && (
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
@@ -86,14 +94,14 @@ function DemoLedger(props: Props) {
         {error && <p role="alert" className="text-expense">{error}</p>}
       </div>
     )}
-    <Content {...props} entries={entries} save={save}/>
+    <Content {...props} expenses={expenses} entries={entries} save={save}/>
   </>;
 }
 
-function Content({ view, today, entries, id, save, rows }: Props & {
+function Content({ view, today, entries, id, save, rows, expenses }: Props & {
   entries: Transaction[]; save: typeof changeTransaction;
 }) {
-  if (view === "list") return <Card><TransactionBrowser transactions={entries}/></Card>;
+  if (view === "list") return <Card><TransactionBrowser transactions={entries} today={today}/></Card>;
   if (view === "new" || view === "edit") {
     const item = entries.find(row => row.id === id);
     if (view === "edit" && !item) {
@@ -103,18 +111,13 @@ function Content({ view, today, entries, id, save, rows }: Props & {
   }
 
   const totals = summarize(entries, today);
-  const dashboard = view === "dashboard";
-  return <>
-    {dashboard && <Summary month={today.slice(0, 7)} income={totals.income} expense={totals.expense}/>}
+  const charts = (
     <section className="grid gap-5 lg:grid-cols-[1.55fr_1fr]">
       <Trend today={today} months={totals.months}/>
       <Breakdown expense={totals.expense} breakdown={totals.breakdown}/>
     </section>
-    {dashboard && <Card>
-      <div className="mb-3 flex items-center justify-between">
-        <h2>이번 달 최근 거래</h2><Link className="text-link text-[13px]" href="/transactions">전체 보기</Link>
-      </div>
-      <TransactionList rows={entries.filter(t => t.date.startsWith(today.slice(0, 7))).slice(0, 5)}/>
-    </Card>}
-  </>;
+  );
+  return view === "dashboard"
+    ? <Dashboard today={today} rows={entries} expenses={expenses} totals={totals}>{charts}</Dashboard>
+    : charts;
 }

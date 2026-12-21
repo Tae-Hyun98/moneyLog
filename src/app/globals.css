@@ -56,26 +56,26 @@
   }
   h1 { @apply text-2xl sm:text-[28px] font-bold tracking-tight; }
   h2 { @apply text-[17px] font-semibold tracking-tight; }
-  button:enabled, select { cursor: pointer; }
+  button:enabled { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
-  input, select {
+  input, button:is([role="combobox"], .date-trigger) {
     @apply h-11 min-w-0 w-full rounded-lg border bg-card px-3 text-base font-normal md:text-sm;
     border-color: color-mix(in srgb, var(--foreground) 18%, var(--card));
   }
   input::placeholder { color: var(--muted-foreground); }
-  input:focus, select:focus {
+  input:focus, button:is([role="combobox"], .date-trigger):is(:focus-visible, [aria-expanded="true"]) {
     border-color: var(--primary);
     box-shadow: 0 0 0 3px var(--accent);
     outline: none;
   }
   label { @apply grid gap-2 font-medium; }
   @media (prefers-reduced-motion: no-preference) {
-    a, button, input, select {
+    a, button, input {
       transition: background-color 140ms, color 140ms, border-color 140ms, box-shadow 140ms;
     }
   }
   @media (hover: hover) {
-    input:not(:focus):hover, select:enabled:not(:focus):hover { border-color: var(--muted-foreground); }
+    input:not(:focus):hover, button:is([role="combobox"], .date-trigger)[aria-expanded="false"]:enabled:not(:focus-visible):hover { border-color: var(--muted-foreground); }
 
   }
 }

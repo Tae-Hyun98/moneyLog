@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, ReceiptText, ChartColumnIncreasing, Settings } from "lucide-react";
+import { LayoutDashboard, ReceiptText, ChartColumnIncreasing, Settings, Wallet } from "lucide-react";
 
 const links = [
   ["/dashborad", "대시보드", LayoutDashboard],
   ["/transactions", "거래 내역", ReceiptText],
+  ["/plan", "급여·고정비", Wallet],
   ["/statistics", "통계", ChartColumnIncreasing],
   ["/settings", "설정", Settings],
 ] as const;
