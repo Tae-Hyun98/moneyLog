@@ -94,12 +94,12 @@ function PlanForm({ initial, demo, revision }: Props) {
       <h1>급여·고정비</h1>
       <p className="hint mt-2">매달 급여에서 보험료와 고정비를 빼고 남는 금액을 계산합니다. 실제 거래와 월 예산은 변경되지 않습니다.</p>
     </div>
-    <form onSubmit={submit} onChange={changed} className="grid items-start gap-5 lg:grid-cols-[1.35fr_1fr]">
-      <fieldset disabled={pending} className="min-w-0 space-y-5">
+    <form onSubmit={submit} onChange={changed} className="grid items-start gap-5 md:gap-6 lg:grid-cols-[1.35fr_1fr]">
+      <fieldset disabled={pending} className="min-w-0 space-y-5 md:space-y-6">
         <Card>
           <h2>월 급여와 공제액</h2>
           <p className="hint mt-1">보험료는 자동 계산합니다. 세금은 명세서에서 확인한 금액을 원 단위로 입력하세요. 면세라면 0을 입력하세요.</p>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <div className="mt-5 grid gap-x-4 gap-y-5 sm:grid-cols-2">
             {fields.map(([key, label, placeholder]) => (
               <label key={key} className="min-w-0">{label}
                 <AmountInput placeholder={placeholder} maxLength={15}
@@ -125,7 +125,7 @@ function PlanForm({ initial, demo, revision }: Props) {
           {!rows.length && <p className="hint mt-3">통신비, OTT 구독료, 월세처럼 매달 나가는 비용을 추가하세요.</p>}
           {!!rows.length && <p className="hint mt-2">결제일이 없는 달에는 말일로 표시합니다. 거래명과 금액을 동일하게 등록하면 대시보드에서 고정비로 인식합니다.</p>}
           {rows.map((item, index) => (
-            <div key={item.id} className="mt-3 grid grid-cols-[1fr_1fr_auto] items-center gap-2 border-t pt-3 sm:grid-cols-[1fr_1fr_7rem_auto]">
+            <div key={item.id} className="mt-5 grid grid-cols-[1fr_1fr_auto] items-center gap-3 border-t pt-5 sm:grid-cols-[1fr_1fr_7rem_auto]">
               <Input aria-label={`고정비 ${index + 1} 항목명`} placeholder="예) 통신비" maxLength={50}
                 value={item.title} onChange={e => setRows(rows.map(row => row === item ? { ...row, title: e.target.value } : row))}/>
               <AmountInput aria-label={`고정비 ${index + 1} 금액`} placeholder="금액 (원)" maxLength={15}
@@ -147,7 +147,7 @@ function PlanForm({ initial, demo, revision }: Props) {
           ))}
         </Card>
       </fieldset>
-      <div className="min-w-0 space-y-3">
+      <div className="min-w-0 space-y-5">
         {error ? <Card role="alert" className="text-expense">{error}</Card> : <PlanResult plan={plan}/>}
         <button disabled={pending || !!error} className="action w-full">{pending ? "저장 중…" : "급여·고정비 저장"}</button>
         {problem && <p role="alert" className="text-expense">{problem}</p>}

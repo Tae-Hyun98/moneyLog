@@ -52,8 +52,8 @@ export function BudgetEditor({ month, currentMonth, custom, close }: Props) {
   }
 
   return (
-    <form className="space-y-4" onSubmit={submit} onChange={() => setError("")}>
-      <fieldset disabled={pending} className="grid min-w-0 gap-4">
+    <form className="space-y-5" onSubmit={submit} onChange={() => setError("")}>
+      <fieldset disabled={pending} className="grid min-w-0 gap-5">
         <Select label="적용 범위" value={scope} onChange={value => { setScope(value); setError(""); }}
           options={[
             { value: "default", label: "매월 기본 예산" },
@@ -77,7 +77,7 @@ export function BudgetEditor({ month, currentMonth, custom, close }: Props) {
         {" "}{target.synced ? "로그인한 계정에 저장됩니다." : "이 브라우저에 저장됩니다."}
       </p>
       {error && <p role="alert" className="text-expense">{error}</p>}
-      <div className="flex flex-wrap items-center justify-end gap-4 border-t pt-4">
+      <div className="flex flex-wrap items-center justify-end gap-4 border-t pt-5">
         {target.amount && <button type="button" disabled={pending} className="mr-auto text-expense hover:underline" onClick={() => apply(null)}>
           {monthly ? "해당 월 예산 해제" : "기본 예산 해제"}
         </button>}

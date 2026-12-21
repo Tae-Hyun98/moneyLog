@@ -94,3 +94,46 @@
   .text-link { @apply font-medium text-primary underline-offset-4 hover:underline active:text-foreground; }
   .hint { @apply text-muted-foreground text-sm; }
 }
+
+@layer components {
+  body {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  }
+  .app-navigation {
+    left: env(safe-area-inset-left);
+    right: env(safe-area-inset-right);
+    padding-top: env(safe-area-inset-top);
+  }
+  dialog {
+    max-width: calc(100vw - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right));
+    overscroll-behavior: contain;
+    max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+  @media (width < 48rem) {
+    html {
+      scroll-padding-top: calc(4rem + env(safe-area-inset-top));
+      scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+    }
+    .app-navigation { padding-top: 0; }
+    .month-toolbar {
+      position: sticky;
+      top: env(safe-area-inset-top);
+      z-index: 10;
+      /* 고정 시 안쪽 여백을 유지하면서 섹션 간격에는 중복으로 더하지 않습니다. */
+      margin-block: -.5rem;
+      padding-block: .5rem;
+      box-shadow: 0 calc(-1 * env(safe-area-inset-top)) var(--background);
+      background: var(--background);
+    }
+    .icon, .action, .text-link, dialog button:not([aria-pressed]), summary {
+      min-height: 44px;
+      min-width: 44px;
+      touch-action: manipulation;
+    }
+    .text-link { display: inline-flex; align-items: center; justify-content: center; }
+    summary { align-content: center; }
+    label:has(input[type="checkbox"]) { min-height: 44px; }
+    .icon { flex-shrink: 0; }
+  }
+}

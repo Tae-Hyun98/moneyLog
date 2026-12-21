@@ -15,7 +15,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const user = await currentUser();
   if (authConfig() && !user) redirect("/login");
   return <BudgetOwner value={user ? await loadBudgets(user.id) : null} key={user?.id ?? 'demo'}>
-    <aside className="fixed inset-x-0 bottom-0 z-20 border-t bg-card md:inset-y-0 md:w-56 md:border-t-0 md:border-r">
+    <aside className="app-navigation fixed bottom-0 z-20 border-t bg-card md:inset-y-0 md:w-56 md:border-t-0 md:border-r">
       <div className="hidden h-16 items-center px-7 md:flex"><Brand/></div>
       <Suspense><Navigation/></Suspense>
     </aside>
@@ -29,7 +29,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
           {user ? <Logout/> : <Link href="/login" className="icon" aria-label="로그인"><LogIn size={18}/></Link>}
         </div>
       </header>
-      <main className="mx-auto max-w-[1200px] space-y-5 px-4 pt-7 pb-32 sm:px-8 xl:px-12 xl:pt-10 md:pb-12">{children}</main>
+      <main className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:gap-6 md:pt-8 sm:px-8 xl:px-12 xl:pt-10 md:pb-12">{children}</main>
     </div>
   </BudgetOwner>;
 }

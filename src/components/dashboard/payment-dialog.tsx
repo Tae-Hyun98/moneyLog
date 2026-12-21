@@ -56,7 +56,7 @@ export function PaymentDialog({ today, bill, save }: PaymentProps) {
 
   return <>
     <button type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}
-      className="min-h-10 rounded-lg bg-accent px-3 text-sm font-semibold text-primary hover:bg-hover">
+      className="min-h-11 rounded-lg bg-accent px-3 text-sm font-semibold text-primary hover:bg-hover">
       {payment ? "되돌리기" : "결제 완료"}
     </button>
     <dialog ref={dialog} aria-labelledby={titleId}
@@ -74,7 +74,7 @@ export function PaymentDialog({ today, bill, save }: PaymentProps) {
         </button>
       </div>
       <form onSubmit={submit}>
-        <fieldset disabled={pending} className="grid min-w-0 gap-4">
+        <fieldset disabled={pending} className="grid min-w-0 gap-5">
           <p className="break-all rounded-xl bg-background p-4 font-semibold">{bill.title}</p>
           {payment ? <>
             <p className="font-semibold">{payment.date} · {won(-payment.amount)}</p>

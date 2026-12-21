@@ -85,7 +85,7 @@ function DemoLedger(props: Props) {
   } catch { /* 고정비를 읽지 못해도 거래 내역은 표시합니다. */ }
   return <>
     {props.view !== "edit" && props.view !== "new" && (
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span>데모 거래는 이 브라우저에만 저장됩니다.</span>
         <label className="flex cursor-pointer items-center">
           <input type="checkbox" className="size-4 accent-primary" checked={demo.showSamples}
@@ -114,7 +114,7 @@ function Content({ view, today, month, date, entries, id, save, rows, expenses }
 
   const totals = summarize(entries, month);
   const charts = (
-    <section className="grid gap-5 lg:grid-cols-[1.55fr_1fr]">
+    <section className="grid gap-5 md:gap-6 lg:grid-cols-[1.55fr_1fr]">
       <Trend today={today} months={totals.months}/>
       <Breakdown expense={totals.expense} breakdown={totals.breakdown}/>
     </section>

@@ -134,7 +134,7 @@ export function DatePicker({ label, today, value, onChange, mode = "day", filter
           event.currentTarget.hidePopover();
         }
       }}
-      className={cn("fixed inset-auto m-0 max-h-[calc(100dvh-1rem)] w-[21rem] overflow-y-auto overscroll-contain rounded-2xl border bg-card p-3 text-foreground shadow-xl shadow-black/15 dark:shadow-black/50",
+      className={cn("fixed inset-auto m-0 max-h-[calc(100dvh-1rem)] w-[22rem] overflow-y-auto overscroll-contain rounded-2xl border bg-card p-3 text-foreground shadow-xl shadow-black/15 dark:shadow-black/50",
         !open && "invisible")}>
       <div className="mb-2 flex items-center gap-1">
         <button type="button" className="icon" aria-label={months ? "이전 연도" : "이전 달"}
@@ -164,7 +164,7 @@ export function DatePicker({ label, today, value, onChange, mode = "day", filter
             aria-label={key} aria-pressed={selected} aria-current={current ? "date" : undefined}
             style={!months && !i ? { gridColumnStart: start + 1 } : undefined}
             className={cn("relative mx-auto flex items-center justify-center font-medium",
-              months ? "h-11 w-full rounded-lg" : "aspect-square w-full max-w-10 rounded-full",
+              months ? "h-11 w-full rounded-lg" : "h-11 w-full max-w-11 md:h-10 md:max-w-10 rounded-full",
               !months && (i + start) % 7 === 0 && "text-expense",
               !months && (i + start) % 7 === 6 && "text-primary",
               "disabled:cursor-not-allowed disabled:text-muted-foreground disabled:opacity-40",
@@ -176,7 +176,7 @@ export function DatePicker({ label, today, value, onChange, mode = "day", filter
       <div className="mt-3 flex items-center gap-3 border-t pt-2">
         <button type="button" className="text-link px-2 py-2"
           onClick={() => { onChange(today); close(); }}>{monthly ? "이번 달" : "오늘"}</button>
-        {filter && <button type="button" className="text-muted-foreground hover:text-foreground"
+        {filter && <button type="button" className="min-h-11 text-muted-foreground hover:text-foreground"
           onClick={() => choose("")}>날짜 해제</button>}
         <button type="button" className="icon ml-auto" aria-label="달력 닫기" onClick={close}><X size={17}/></button>
       </div>

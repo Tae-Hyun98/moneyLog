@@ -70,7 +70,7 @@ export function Editor({ item, today, month, demo, save }: Props) {
   }
 
   return (
-    <Card className="mx-auto max-w-xl space-y-5">
+    <Card className="mx-auto w-full max-w-xl space-y-6">
       <h1>{item ? "거래 수정" : "거래 등록"}</h1>
       {demo && (
         <p className="hint">
@@ -80,8 +80,8 @@ export function Editor({ item, today, month, demo, save }: Props) {
         </p>
       )}
       <form onSubmit={submit} className="space-y-5">
-        <fieldset disabled={pending} className="grid min-w-0 gap-4">
-          <div className="grid grid-cols-2 gap-3">
+        <fieldset disabled={pending} className="grid min-w-0 gap-5">
+          <div className="grid grid-cols-2 gap-4">
             <Select
               label="유형"
               name="type"
@@ -141,12 +141,12 @@ export function Editor({ item, today, month, demo, save }: Props) {
             {error}
           </p>
         )}
-        <div className="flex flex-wrap items-center justify-end gap-4 border-t pt-4">
+        <div className="flex flex-wrap items-center justify-end gap-4 border-t pt-5">
           {item && (
             <button
               type="button"
               disabled={pending}
-              className="mr-auto flex items-center gap-1 text-expense hover:underline"
+              className="mr-auto flex min-h-11 items-center gap-1 text-expense hover:underline"
               onClick={() => dialog.current?.showModal()}
             >
               <Trash2 size={16} />
@@ -156,7 +156,7 @@ export function Editor({ item, today, month, demo, save }: Props) {
           <Link className="text-link" href={monthLink("/transactions", month)}>
             목록으로
           </Link>
-          <button disabled={pending} className="action">
+          <button disabled={pending} className="action max-md:min-w-24">
             {pending ? "처리 중…" : "저장"}
           </button>
         </div>

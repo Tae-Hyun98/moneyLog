@@ -8,13 +8,13 @@ export function Summary({ today, month, currentMonth, income, expense, children 
 }) {
   return (
     <Card className="rounded-2xl sm:p-7 [--income:var(--primary)]">
-      <div className={children ? "grid gap-4 lg:grid-cols-[1.5fr_1fr] lg:gap-0" : ""}>
+      <div className={children ? "grid gap-5 lg:grid-cols-[1.5fr_1fr] lg:gap-0" : ""}>
         <div className={children ? "min-w-0 lg:pr-10" : ""}>
           <BudgetPanel today={today} month={month} currentMonth={currentMonth} spent={expense} />
         </div>
         {children}
       </div>
-      <dl className="mt-5 grid gap-3 border-t pt-5 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:*:block sm:*:px-6 sm:[&>div:first-child]:pl-0 sm:[&>div:last-child]:pr-0">
+      <dl className="mt-6 grid gap-4 border-t pt-6 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:*:block sm:*:px-6 sm:[&>div:first-child]:pl-0 sm:[&>div:last-child]:pr-0">
         <div className="flex items-baseline justify-between gap-2">
           <dt className="text-muted-foreground">수입</dt>
           <dd className="break-all text-base font-semibold sm:mt-1 sm:text-[22px]">

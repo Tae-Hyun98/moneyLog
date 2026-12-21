@@ -33,7 +33,7 @@ export function Dashboard({ save, today, rows, expenses, totals, children }: Pro
         ? <p role="alert" className="hint mt-4">예산 또는 고정비를 불러오지 못해 예상 금액을 표시할 수 없습니다.</p>
         : <Outlook metrics={metrics} budget={budget}/>}
     </Summary>
-    <section className={metrics ? "grid gap-5 lg:grid-cols-[1.55fr_1fr]" : "grid"}>
+    <section className={metrics ? "grid gap-5 md:gap-6 lg:grid-cols-[1.55fr_1fr]" : "grid"}>
       <Card className="min-w-0 rounded-2xl">
         <div className="mb-3 flex items-center justify-between">
           <h2>{current ? "최근 거래" : Number(month.slice(-2)) + "월 최근 거래"}</h2>

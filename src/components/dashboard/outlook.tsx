@@ -22,7 +22,7 @@ export function Outlook({ metrics, budget }: { metrics: DashboardMetrics; budget
     </p>
     <p className="hint">{daily === null ? "월 예산을 설정해 주세요" :
       available !== null && available < 0 ? `고정비 포함 ${won(-available)} 부족` : `남은 고정비 ${won(reserved)} 제외`}</p>
-    <button type="button" className="text-link mt-1 inline-flex items-center gap-1.5 py-2 text-sm"
+    <button type="button" className="text-link mt-2 inline-flex items-center gap-1.5 py-2 text-sm"
       aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
       <CircleHelp size={16} aria-hidden/>계산 방법
     </button>
@@ -77,7 +77,7 @@ export function Schedule({ metrics, today, save }: { metrics: DashboardMetrics }
       <Link href="/plan" className="text-link">고정비 추가</Link>
     </div> : <>
       <p className="hint mt-4 flex flex-wrap justify-between gap-2 rounded-xl bg-background p-4">결제 대기 {pending.length}건 <strong className="text-foreground">{won(reserved)}</strong></p>
-      <ul className="mt-3 max-h-96 divide-y overflow-y-auto">
+      <ul className="mt-4 max-h-96 divide-y overflow-y-auto">
         {pending.map(bill => {
           const { title, due: date, amount } = bill;
           const status = !date ? "일자 미정" : date < day ? "결제일 지남" : date === day ? "오늘 결제 예정" : `D-${date - day}`;
@@ -89,7 +89,7 @@ export function Schedule({ metrics, today, save }: { metrics: DashboardMetrics }
                 {status}
               </p>
             </div>
-            <div className="grid max-w-[46%] justify-items-end gap-1">
+            <div className="grid max-w-[46%] justify-items-end gap-2">
               <span className="break-all font-semibold">{won(Math.abs(amount))}</span>
               <PaymentDialog bill={bill} today={today} save={save}/>
             </div>

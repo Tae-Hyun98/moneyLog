@@ -26,7 +26,7 @@ export function TransactionBrowser({ transactions, today, month, date }: Props) 
     (!type || (type === "수입") === (t.amount > 0))
   );
   return <>
-    <div className="mb-4 grid grid-cols-2 gap-2 xl:grid-cols-4">
+    <div className="mb-5 grid grid-cols-2 gap-3 max-[380px]:[&>input]:col-span-2 max-[380px]:[&>div:first-of-type]:col-span-2 sm:gap-4 xl:grid-cols-4">
       <Input aria-label="거래명 검색" placeholder="거래명·메모 검색" value={query} onChange={e=>setQuery(e.target.value)}/>
       <DatePicker label="거래일" filter today={today} startDate={month === today.slice(0, 7) ? today : month + "-01"} value={date} onChange={setDate}/>
       <Select label="거래 유형" hideLabel value={type} onChange={setType}
