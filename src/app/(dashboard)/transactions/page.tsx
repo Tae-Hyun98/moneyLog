@@ -1,6 +1,5 @@
-import { Ledger } from "@/components/transactions/ledger";
-import { Title } from "@/components/layout/title";
+import { Ledger, type LedgerPageProps } from "@/components/transactions/ledger";
 
-export default function Page() {
-  return <><Title title="거래 내역"/><Ledger view="list"/></>;
+export default function Page({ searchParams }: LedgerPageProps) {
+  return <Ledger title="거래 내역" view="list" searchParams={searchParams}/>;
 }

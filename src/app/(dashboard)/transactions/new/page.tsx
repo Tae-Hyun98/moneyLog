@@ -1,5 +1,5 @@
-import { Ledger } from "@/components/transactions/ledger";
+import { Ledger, type LedgerPageProps } from "@/components/transactions/ledger";
 
-export default function Page() {
-  return <Ledger view="new"/>;
+export default function Page({ searchParams }: LedgerPageProps) {
+  return <Ledger view="new" searchParams={searchParams}/>;
 }

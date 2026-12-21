@@ -3,34 +3,38 @@ import { Card } from "@/components/ui/card";
 import { SignedAmount } from "@/components/ui/signed-amount";
 import { won } from "@/lib/money";
 
-export function Summary({ month, income, expense, children }: {
-  month: string; income: number; expense: number; children: React.ReactNode;
+export function Summary({ today, month, currentMonth, income, expense, children }: {
+  today: string; month: string; currentMonth: string; income: number; expense: number; children: React.ReactNode;
 }) {
   return (
-    <Card className="sm:p-7">
-      <BudgetPanel month={month} spent={expense} />
-      {children}
-      <dl className="mt-5 grid gap-3 border-t pt-5 lg:grid-cols-3 lg:gap-6">
+    <Card className="rounded-2xl sm:p-7 [--income:var(--primary)]">
+      <div className={children ? "grid gap-4 lg:grid-cols-[1.5fr_1fr] lg:gap-0" : ""}>
+        <div className={children ? "min-w-0 lg:pr-10" : ""}>
+          <BudgetPanel today={today} month={month} currentMonth={currentMonth} spent={expense} />
+        </div>
+        {children}
+      </div>
+      <dl className="mt-5 grid gap-3 border-t pt-5 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:*:block sm:*:px-6 sm:[&>div:first-child]:pl-0 sm:[&>div:last-child]:pr-0">
         <div className="flex items-baseline justify-between gap-2">
           <dt className="text-muted-foreground">수입</dt>
-          <dd className="break-all text-lg font-semibold">
+          <dd className="break-all text-base font-semibold sm:mt-1 sm:text-[22px]">
             <SignedAmount value={income} />
           </dd>
         </div>
         <div className="flex items-baseline justify-between gap-2">
           <dt className="text-muted-foreground">지출</dt>
-          <dd className="text-lg font-semibold">
+          <dd className="break-all text-base font-semibold sm:mt-1 sm:text-[22px]">
             <SignedAmount value={-expense || 0} />
           </dd>
         </div>
         <div className="flex items-baseline justify-between gap-2">
           <dt className="text-muted-foreground">순수입</dt>
           <dd
-            className={`text-lg font-semibold ${
+            className={`break-all text-base font-semibold sm:mt-1 sm:text-[22px] ${
               income < expense ? "text-expense" : ""
             }`}
           >
-            {won(income - expense)}
+            {income > expense ? "+" : ""}{won(income - expense)}
           </dd>
         </div>
       </dl>

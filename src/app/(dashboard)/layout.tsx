@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { authConfig } from "@/lib/supabase/config";
 import { currentUser } from "@/lib/supabase/server";
 import { BudgetOwner } from "@/components/budget/owner";
@@ -16,7 +17,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   return <BudgetOwner value={user ? await loadBudgets(user.id) : null} key={user?.id ?? 'demo'}>
     <aside className="fixed inset-x-0 bottom-0 z-20 border-t bg-card md:inset-y-0 md:w-56 md:border-t-0 md:border-r">
       <div className="hidden h-16 items-center px-7 md:flex"><Brand/></div>
-      <Navigation/>
+      <Suspense><Navigation/></Suspense>
     </aside>
     <div className="md:ml-56">
       <header className="flex h-16 items-center justify-between border-b bg-card px-4 sm:px-8">

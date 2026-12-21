@@ -1,5 +1,13 @@
 const pad = (value: number) => String(value).padStart(2, "0");
 
+export function validMonth(value: unknown): value is string {
+  return typeof value === "string" && /^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(value);
+}
+
+export function monthLink(path: string, month: string) {
+  return path + "?month=" + month;
+}
+
 // 서버에서 받은 한국 날짜를 UTC 자정으로 고정해 기기 시간대와 무관하게 계산합니다.
 export function calendarMonth(iso: string) {
   const month = iso.slice(0, 7);

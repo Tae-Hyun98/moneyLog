@@ -1,12 +1,12 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { Pencil, X } from "lucide-react";
 import { usageLabel, won } from "@/lib/money";
 import { BudgetEditor } from "./editor";
 import { useBudget } from "./use-budget";
 
-export function BudgetPanel({ month, spent }: { month: string; spent?: number }) {
+export function BudgetPanel({ today, month, currentMonth = month, spent }: { today?: string; month: string; currentMonth?: string; spent?: number }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [session, setSession] = useState(0);
@@ -34,26 +34,27 @@ export function BudgetPanel({ month, spent }: { month: string; spent?: number })
         <h2>{summary ? (remaining < 0 ? "초과 지출" : "남은 예산") : title}</h2>
         <button type="button" aria-haspopup="dialog" className={budget ? "text-link py-1" : "action"}
           onClick={() => dialog.current?.showModal()}>
-          {budget ? "예산 변경" : "예산 설정하기"}
+          {budget ? <span className="inline-flex items-center gap-2"><Pencil size={15}/>예산 수정</span> : "예산 설정하기"}
         </button>
       </div>
       {!budget ? (
-        <p className="hint mt-3">이번 달에 쓸 금액을 정하면 남은 예산과 사용률을 확인할 수 있어요.</p>
+        <p className="hint mt-3">예산을 설정하면 남은 금액과 사용률을 확인할 수 있어요.</p>
       ) : summary ? (
         <>
-          <div className="mt-2 flex flex-col-reverse gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-            <span className="hint">{title} {won(budget)}</span>
-            <strong className={`text-3xl tracking-tight sm:text-4xl ${remaining <= 0 ? "text-expense" : ""}`}>
-              {won(Math.abs(remaining))}
-            </strong>
+          <strong className={`mt-2 mb-4 block break-all text-[32px] leading-tight tracking-tight sm:text-[38px] ${remaining <= 0 ? "text-expense" : ""}`}>
+            {Math.abs(remaining).toLocaleString("ko-KR")}<span className="ml-1 text-[0.6em]">원</span>
+          </strong>
+          <div className="hint flex flex-wrap justify-between gap-1">
+            <b className={tone}>{usageLabel(spent, budget)} 사용{remaining === 0 && " · 전액 사용"}</b>
+            <span>{title} {won(budget)}</span>
           </div>
-          <div aria-hidden="true" className={`mt-5 h-2.5 overflow-hidden rounded-full bg-border ${tone}`}>
+          <div aria-hidden="true" className={`my-2 h-3 overflow-hidden rounded-full bg-border ${tone}`}>
             <div className="h-full rounded-full bg-current" style={{ width: Math.min(usage, 100) + "%" }}/>
           </div>
-          <p className={`mt-2 font-semibold ${tone}`}>
-            예산의 {usageLabel(spent, budget)} 사용
-            {remaining < 0 ? " · 예산 초과" : remaining === 0 ? " · 전액 사용" : usage >= 80 ? " · 20% 이하 남음" : ""}
-          </p>
+          <div className="hint flex flex-wrap justify-between gap-1">
+            <span>지출 {won(spent)}</span>
+            {today && month === currentMonth && <span>{Number(month.slice(-2))}월 {Number(today.slice(-2))}일 기준</span>}
+          </div>
         </>
       ) : (
         <div className="mt-3 space-y-1">
@@ -77,7 +78,7 @@ export function BudgetPanel({ month, spent }: { month: string; spent?: number })
               <X size={20}/>
             </button>
           </div>
-          <BudgetEditor key={session} month={month} custom={override !== null}
+          <BudgetEditor key={session} month={month} currentMonth={currentMonth} custom={override !== null || month !== currentMonth}
             close={notice => {
               setMessage(notice ?? "");
               dialog.current?.close();

@@ -1,13 +1,28 @@
 import { getToday } from "@/lib/today";
+import { validMonth } from "@/lib/calendar";
+import { validDate } from "@/lib/ledger";
+import { Title } from "@/components/layout/title";
 import { loadTransactions } from "@/lib/supabase/transactions";
 import { loadFixedExpenses } from "@/lib/supabase/fixed-expenses";
 import { LedgerView, type Screen } from "./ledger-view";
 
-export async function Ledger({ view, id }: { view: Screen; id?: string }) {
+export type LedgerPageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+type Props = Partial<LedgerPageProps> & { view: Screen; id?: string; title?: string };
+
+export async function Ledger({ view, id, title, searchParams }: Props) {
   const { iso } = await getToday();
+  const query = await searchParams;
+  const current = iso.slice(0, 7);
+  const month = validMonth(query?.month) && query.month <= current ? query.month : current;
+  const date = typeof query?.date === "string" && validDate(query.date) &&
+    query.date.startsWith(month) && query.date <= iso ? query.date : "";
   const [rows, expenses] = await Promise.all([
-    loadTransactions(iso, view, id),
-    view === "dashboard" ? loadFixedExpenses() : null,
+    loadTransactions(month, view, id),
+    view === "dashboard" && month === current ? loadFixedExpenses() : null,
   ]);
-  return <LedgerView view={view} id={id} today={iso} rows={rows} expenses={expenses}/>;
+  return <>
+    {title && <Title title={title} month={month} current={current}/>}
+    <LedgerView key={month} view={view} id={id} today={iso} month={month} date={date} rows={rows} expenses={expenses}/>
+  </>;
 }

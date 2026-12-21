@@ -1,18 +1,41 @@
 import { isSample } from "@/lib/demo";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { monthLink } from "@/lib/calendar";
+import { ChevronRight, Utensils, TrainFront, House, ShoppingBag, Wallet, ReceiptText, type LucideIcon } from "lucide-react";
 import type { Transaction } from "@/types/transaction";
 import { SignedAmount } from "@/components/ui/signed-amount";
 
-export function TransactionList({ rows }: { rows: Transaction[] }) {
+const icons: Record<string, LucideIcon> = {
+  식비: Utensils, 교통: TrainFront, 주거: House, 쇼핑: ShoppingBag, 급여: Wallet, 부수입: Wallet,
+};
+
+export function TransactionList({ rows, today }: { rows: Transaction[]; today?: string }) {
   if (!rows.length) return <p className="hint py-12 text-center">조건에 맞는 거래가 없습니다.</p>;
+
+  if (today) return <ul className="divide-y [--income:var(--primary)]">
+    {rows.map(({ id, title, date, category, amount }) => {
+      const Icon = icons[category] ?? ReceiptText;
+      const days = (Date.parse(today) - Date.parse(date)) / 86400000;
+      return <li key={id}>
+        <Link href={monthLink(`/transactions/${id}/edit`, date.slice(0, 7))}
+          className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-4 hover:bg-hover">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-background text-muted-foreground"><Icon size={19} aria-hidden/></span>
+          <div className="min-w-0 flex-1">
+            <p className="break-all font-semibold">{title}{isSample(id) && <small className="ml-2 text-muted-foreground">예시</small>}</p>
+            <p className="hint mt-1"><time dateTime={date}>{days === 0 ? "오늘" : days === 1 ? "어제" : date.slice(5).replace("-", ".")}</time> · {category}</p>
+          </div>
+          <strong className="max-w-[46%] break-all text-right font-semibold"><SignedAmount value={amount}/></strong>
+        </Link>
+      </li>;
+    })}
+  </ul>;
 
   return (
     <ul className="divide-y">
       {rows.map(({ id, title, date, category, amount }) => (
         <li key={id}>
           <Link
-            href={`/transactions/${id}/edit`}
+            href={monthLink(`/transactions/${id}/edit`, date.slice(0, 7))}
             className="group -mx-3 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-md px-3 py-3.5 hover:bg-hover active:bg-accent sm:grid-cols-[6rem_minmax(0,1fr)_4rem_auto_1rem]"
           >
             <time dateTime={date} className="col-start-1 row-start-2 text-xs text-muted-foreground sm:row-start-1 sm:text-sm">

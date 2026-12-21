@@ -9,8 +9,8 @@ export function Trend({ today, months }: { today: string; months: Totals["months
     <Card className="min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2>월별 지출 비교</h2>
-        <time dateTime={today} className="text-xs text-muted-foreground">
-          오늘({today.replaceAll("-", ".")}) 기준
+        <time dateTime={months[0].key} className="text-xs text-muted-foreground">
+          {months[0].key === today.slice(0, 7) ? "오늘(" + today.replaceAll("-", ".") + ")" : months[0].key.replace("-", ".")} 기준
         </time>
       </div>
       <ol className="mt-5 grid gap-1" aria-label="최근 6개월 지출 합계">

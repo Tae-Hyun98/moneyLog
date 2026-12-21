@@ -1,17 +1,25 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { monthLink } from "@/lib/calendar";
 import type { Transaction } from "@/types/transaction";
 import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Select } from "@/components/ui/select";
 import { TransactionList } from "./list";
 
-export function TransactionBrowser({ transactions, today }: { transactions: Transaction[]; today: string }) {
+type Props = { transactions: Transaction[]; today: string; month: string; date: string };
+
+export function TransactionBrowser({ transactions, today, month, date }: Props) {
+  const router = useRouter();
   const [query,setQuery] = useState("");
   const [type,setType] = useState("");
   const [category,setCategory] = useState("");
-  const [date,setDate] = useState("");
+  function setDate(next: string) {
+    const url = monthLink("/transactions", next ? next.slice(0, 7) : month);
+    router.replace(next ? url + "&date=" + next : url, { scroll: false });
+  }
   const rows = transactions.filter(t =>
     (t.title.includes(query.trim()) || t.memo.includes(query.trim())) && (!date || t.date === date) &&
     (!category || category === t.category) &&
@@ -20,7 +28,7 @@ export function TransactionBrowser({ transactions, today }: { transactions: Tran
   return <>
     <div className="mb-4 grid grid-cols-2 gap-2 xl:grid-cols-4">
       <Input aria-label="거래명 검색" placeholder="거래명·메모 검색" value={query} onChange={e=>setQuery(e.target.value)}/>
-      <DatePicker label="거래일" filter today={today} value={date} onChange={setDate}/>
+      <DatePicker label="거래일" filter today={today} startDate={month === today.slice(0, 7) ? today : month + "-01"} value={date} onChange={setDate}/>
       <Select label="거래 유형" hideLabel value={type} onChange={setType}
         options={[{ value: "", label: "전체 유형" }, { value: "수입", label: "수입" }, { value: "지출", label: "지출" }]}/>
       <Select label="카테고리" hideLabel value={category} onChange={setCategory}

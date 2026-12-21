@@ -2,10 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { authClient, currentUser } from "@/lib/supabase/server";
+import { getToday } from "@/lib/today";
+import { dashboardMetrics } from "@/lib/dashboard";
+import { loadTransactions } from "@/lib/supabase/transactions";
+import { loadFixedExpenses } from "@/lib/supabase/fixed-expenses";
 import { validEntry } from "@/lib/ledger";
 import type { Transaction } from "@/types/transaction";
 
-export async function changeTransaction(id: string | null, entry: Omit<Transaction, "id"> | null): Promise<string | null> {
+export async function changeTransaction(id: string | null, entry: Omit<Transaction, "id"> | null, payment?: Transaction): Promise<string | null> {
   const client = await authClient(true);
   const user = await currentUser();
   if (!client || !user) return "로그인 상태를 확인해 주세요.";
@@ -16,16 +20,35 @@ export async function changeTransaction(id: string | null, entry: Omit<Transacti
   let query;
   if (entry === null && id) {
     query = table.delete().eq("user_id", user.id).eq("id", id);
+    if (payment) {
+      if (!validEntry(payment) || payment.id !== id || payment.amount >= 0 ||
+          !payment.memo.startsWith("고정비 결제 · 예정 ")) return "결제 정보를 확인해 주세요.";
+      query = query.eq("memo", payment.memo).eq("date", payment.date).eq("title", payment.title)
+        .eq("amount", payment.amount).eq("category", payment.category);
+    }
   } else {
     if (!validEntry(entry)) return "거래 입력값을 확인해 주세요.";
     const { date, title, amount, category, memo } = entry;
+    if (!id && memo.startsWith("고정비 결제 · 예정 ")) {
+      const { iso } = await getToday();
+      const month = iso.slice(0, 7);
+      if (!date.startsWith(month) || date > iso || amount >= 0) return "이번 달 결제일과 금액을 확인해 주세요.";
+      const [expenses, rows] = await Promise.all([loadFixedExpenses(), loadTransactions(month, "list")]);
+      if (!expenses || !rows) return "고정비 정보를 불러오지 못했습니다.";
+      const { bills } = dashboardMetrics(rows, expenses, iso, null);
+      if (!bills.some(b => b.title.trim() === title.trim() && b.memo === memo && !b.match)) {
+        return "이미 등록되었거나 고정비가 변경됐습니다. 새로고침해 주세요.";
+      }
+    }
     const fields = { date, title: title.trim(), amount, category, memo };
     query = id
       ? table.update(fields).eq("user_id", user.id).eq("id", id)
       : table.insert(fields);
   }
   const { data, error } = await query.select("id").maybeSingle();
+  if (error?.code === "23505") return "이미 등록된 결제입니다. 거래 내역을 확인해 주세요.";
   if (error) return "거래를 저장하지 못했습니다. 연결 상태를 확인해 주세요.";
+  if (!data && payment) return "거래가 변경되었거나 이미 삭제되었습니다. 새로고침해 주세요.";
   if (!data) return "해당 거래가 없거나 변경 권한이 없습니다.";
   revalidatePath("/", "layout");
   return null;

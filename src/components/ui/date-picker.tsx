@@ -11,26 +11,38 @@ type Props = {
   value: string;
   onChange: (value: string) => void;
   mode?: "day" | "month";
+  currentMonthOnly?: boolean;
+  restrictFuture?: boolean;
   filter?: boolean;
+  hideLabel?: boolean;
+  startDate?: string;
   name?: string;
 };
 
 const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
 
-export function DatePicker({ label, today, value, onChange, mode = "day", filter, name }: Props) {
+export function DatePicker({ label, today, value, onChange, mode = "day", filter, currentMonthOnly, restrictFuture = false, name, hideLabel, startDate }: Props) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLDivElement>(null);
   const focused = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const monthly = mode === "month";
-  const initial = (value || today) + (monthly ? "-01" : "");
+  const bounded = !monthly || restrictFuture;
+  const maximum = monthly ? today + "-01" : today;
+  const minimum = currentMonthOnly ? today.slice(0, 7) + "-01" : "";
+  const limit = (date: string) => date < minimum ? minimum : bounded && date > maximum ? maximum : date;
+  const initial = monthly ? (value || today) + "-01" : limit(value || startDate || today);
   const [cursor, setCursor] = useState(initial);
   const [months, setMonths] = useState(monthly);
   const { start, days, months: periods } = calendarMonth(cursor);
   const year = cursor.slice(0, 4);
   const title = year + "년" + (months ? "" : " " + Number(cursor.slice(5, 7)) + "월");
   const step = months ? 12 : 1;
+  const nextPage = moveDate(cursor, step);
+  const pageLength = months ? 4 : 7;
+  const canAdvance = nextPage !== cursor &&
+    (!bounded || cursor.slice(0, pageLength) < today.slice(0, pageLength));
 
   useLayoutEffect(() => {
     const panel = popup.current;
@@ -67,6 +79,12 @@ export function DatePicker({ label, today, value, onChange, mode = "day", filter
   }
 
   function choose(next: string) {
+    if (next < minimum || (bounded && next > today)) return;
+    if (!next && filter) {
+      onChange("");
+      close();
+      return;
+    }
     if (months && !monthly) {
       setCursor(next + "-01");
       setMonths(false);
@@ -83,15 +101,16 @@ export function DatePicker({ label, today, value, onChange, mode = "day", filter
     };
     const shift = shifts[event.key];
     if (event.key === "PageUp" || event.key === "PageDown") {
-      setCursor(moveDate(cursor, event.key === "PageUp" ? -step : step));
+      if (event.key === "PageUp") setCursor(limit(moveDate(cursor, -step)));
+      else if (canAdvance) setCursor(limit(nextPage));
     } else if (shift) {
-      setCursor(moveDate(cursor, months ? shift : 0, months ? 0 : shift));
+      setCursor(limit(moveDate(cursor, months ? shift : 0, months ? 0 : shift)));
     } else return;
     event.preventDefault();
   }
 
   return <div className="grid min-w-0 gap-2">
-    <label htmlFor={id} className={filter ? "sr-only" : undefined}>{label}</label>
+    <label htmlFor={id} className={filter || hideLabel ? "sr-only" : undefined}>{label}</label>
     {name && <input type="hidden" name={name} value={value}/>}
     <button ref={trigger} id={id} type="button" popoverTarget={id + "-panel"}
       aria-controls={id + "-panel"} aria-expanded={open} aria-haspopup="dialog"
@@ -119,15 +138,15 @@ export function DatePicker({ label, today, value, onChange, mode = "day", filter
         !open && "invisible")}>
       <div className="mb-2 flex items-center gap-1">
         <button type="button" className="icon" aria-label={months ? "이전 연도" : "이전 달"}
-          disabled={moveDate(cursor, -step) === cursor} onClick={() => setCursor(moveDate(cursor, -step))}>
+          disabled={currentMonthOnly || moveDate(cursor, -step) === cursor} onClick={() => setCursor(limit(moveDate(cursor, -step)))}>
           <ChevronLeft size={18}/>
         </button>
         <div className="flex flex-1 justify-center font-semibold" aria-live="polite">
-          {monthly ? title : <button type="button" className="flex items-center gap-1 rounded-lg px-2 py-2 hover:bg-hover"
+          {monthly || currentMonthOnly ? title : <button type="button" className="flex items-center gap-1 rounded-lg px-2 py-2 hover:bg-hover"
             onClick={() => setMonths(!months)}>{title}<ChevronDown size={15} className={months ? "rotate-180" : ""}/></button>}
         </div>
-        <button type="button" className="icon" aria-label={months ? "다음 연도" : "다음 달"}
-          disabled={moveDate(cursor, step) === cursor} onClick={() => setCursor(moveDate(cursor, step))}>
+        <button type="button" aria-label={months ? "다음 연도" : "다음 달"}
+          disabled={!canAdvance} className="icon disabled:cursor-not-allowed disabled:opacity-35" onClick={() => setCursor(limit(nextPage))}>
           <ChevronRight size={18}/>
         </button>
       </div>
@@ -141,13 +160,15 @@ export function DatePicker({ label, today, value, onChange, mode = "day", filter
           const current = today.startsWith(key);
           const text = Number(key.slice(-2)) + (months ? "월" : "");
           return <button type="button" key={key} ref={active ? focused : null} tabIndex={active ? 0 : -1}
+            disabled={bounded && key > today}
             aria-label={key} aria-pressed={selected} aria-current={current ? "date" : undefined}
             style={!months && !i ? { gridColumnStart: start + 1 } : undefined}
             className={cn("relative mx-auto flex items-center justify-center font-medium",
               months ? "h-11 w-full rounded-lg" : "aspect-square w-full max-w-10 rounded-full",
               !months && (i + start) % 7 === 0 && "text-expense",
               !months && (i + start) % 7 === 6 && "text-primary",
-              selected ? "bg-[var(--button)] font-semibold text-[var(--button-text)]" : "hover:bg-hover",
+              "disabled:cursor-not-allowed disabled:text-muted-foreground disabled:opacity-40",
+              selected ? "bg-[var(--button)] font-semibold text-[var(--button-text)]" : "enabled:hover:bg-hover",
               current && !selected && "ring-1 ring-primary ring-inset")}
             onClick={() => choose(key)}>{text}</button>;
         })}

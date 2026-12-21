@@ -15,7 +15,7 @@ import { TransactionBrowser } from "./browser";
 import { Editor } from "./editor";
 
 export type Screen = "dashboard" | "statistics" | "list" | "edit" | "new";
-type Props = { view: Screen; today: string; rows: Transaction[] | null; id?: string; expenses: FixedExpense[] | null };
+type Props = { view: Screen; today: string; month: string; date: string; rows: Transaction[] | null; id?: string; expenses: FixedExpense[] | null };
 
 function subscribe(refresh: () => void) {
   window.addEventListener("storage", refresh);
@@ -62,11 +62,12 @@ function DemoLedger(props: Props) {
     }
   }
 
-  const save: typeof changeTransaction = async (id, entry) => {
+  const save: typeof changeTransaction = async (id, entry, payment) => {
     const rows = [...demo.rows];
     if (id) {
       const index = rows.findIndex(row => row.id === id);
       if (index < 0) return "이미 삭제된 거래입니다.";
+      if (payment && rows[index] !== payment) return "거래가 변경되었습니다. 새로고침해 주세요.";
       if (entry) rows[index] = { id, ...entry };
       else rows.splice(index, 1);
     } else if (entry) {
@@ -98,19 +99,20 @@ function DemoLedger(props: Props) {
   </>;
 }
 
-function Content({ view, today, entries, id, save, rows, expenses }: Props & {
+function Content({ view, today, month, date, entries, id, save, rows, expenses }: Props & {
   entries: Transaction[]; save: typeof changeTransaction;
 }) {
-  if (view === "list") return <Card><TransactionBrowser transactions={entries} today={today}/></Card>;
+  if (view === "list") return <Card><TransactionBrowser transactions={entries.filter(row => row.date.startsWith(month))}
+    today={today} month={month} date={date}/></Card>;
   if (view === "new" || view === "edit") {
     const item = entries.find(row => row.id === id);
     if (view === "edit" && !item) {
       return <Card>거래를 찾을 수 없습니다. <Link className="text-link" href="/transactions">목록으로</Link></Card>;
     }
-    return <Editor key={id ?? "new"} today={today} item={item} demo={rows === null} save={save}/>;
+    return <Editor key={id ?? "new"} today={today} month={item?.date.slice(0, 7) ?? month} item={item} demo={rows === null} save={save}/>;
   }
 
-  const totals = summarize(entries, today);
+  const totals = summarize(entries, month);
   const charts = (
     <section className="grid gap-5 lg:grid-cols-[1.55fr_1fr]">
       <Trend today={today} months={totals.months}/>
@@ -118,6 +120,6 @@ function Content({ view, today, entries, id, save, rows, expenses }: Props & {
     </section>
   );
   return view === "dashboard"
-    ? <Dashboard today={today} rows={entries} expenses={expenses} totals={totals}>{charts}</Dashboard>
+    ? <Dashboard save={save} today={today} rows={entries} expenses={expenses} totals={totals}>{charts}</Dashboard>
     : charts;
 }

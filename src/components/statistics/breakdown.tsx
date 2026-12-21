@@ -6,7 +6,7 @@ export function Breakdown({ breakdown, expense }: Pick<Totals, "breakdown" | "ex
   return (
     <Card>
       <h2>카테고리별 지출</h2>
-      {!expense && <p className="hint py-12 text-center">이번 달 지출이 없습니다.</p>}
+      {!expense && <p className="hint py-12 text-center">조회한 달에 지출이 없습니다.</p>}
       <ul className="mt-6 flex flex-col gap-4 pb-2">
         {breakdown.map(({ category, amount }) => {
           const ratio = expense ? amount / expense * 100 : 0;

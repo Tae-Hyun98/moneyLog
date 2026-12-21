@@ -1,11 +1,28 @@
-import { getToday } from "@/lib/today";
-import Link from "next/link";
-import { Plus } from "lucide-react";
+"use client";
 
-export async function Title({ title }: { title: string }) {
-  const today = await getToday();
-  return <div className="flex items-center justify-between gap-2">
-    <div><h1>{title}</h1><p className="hint mt-1"><time dateTime={today.iso}>{today.label} 기준</time></p></div>
-    <Link className="action" href="/transactions/new"><Plus size={18}/>거래 등록</Link>
+import { usePathname, useRouter } from "next/navigation";
+import { DatePicker } from "@/components/ui/date-picker";
+import { monthLink, moveDate } from "@/lib/calendar";
+import Link from "next/link";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+
+export function Title({ title, month, current }: { title: string; month: string; current: string }) {
+  const path = usePathname();
+  const router = useRouter();
+  const go = (next: string) => router.push(next === current ? path : monthLink(path, next), { scroll: false });
+  return <div className="flex flex-wrap items-center justify-between gap-3">
+    <h1>{title}</h1>
+    <div role="group" aria-label="월별 조회" className="order-last flex w-full items-center gap-1 lg:order-none lg:mr-auto lg:ml-3 lg:w-auto">
+      <button className="icon border bg-card disabled:cursor-not-allowed disabled:opacity-35" aria-label="이전 달" disabled={month === "0001-01"}
+        onClick={() => go(moveDate(month + "-01", -1).slice(0, 7))}><ChevronLeft size={19}/></button>
+      <div className="min-w-0 flex-1 lg:w-40">
+        <DatePicker label="조회 월" mode="month" hideLabel restrictFuture today={current} value={month} onChange={go}/>
+      </div>
+      <button className="icon border bg-card disabled:cursor-not-allowed disabled:opacity-35" aria-label="다음 달" disabled={month >= current}
+        onClick={() => go(moveDate(month + "-01", 1).slice(0, 7))}><ChevronRight size={19}/></button>
+      {month !== current && <button className="rounded-lg px-2 py-2 font-medium text-primary enabled:hover:bg-hover disabled:text-muted-foreground"
+        onClick={() => go(current)}>이번 달</button>}
+    </div>
+    {month <= current && <Link className="action" href={monthLink("/transactions/new", month)}><Plus size={18}/>거래 등록</Link>}
   </div>;
 }

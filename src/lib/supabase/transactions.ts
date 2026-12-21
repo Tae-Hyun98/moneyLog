@@ -3,7 +3,7 @@ import { authClient, currentUser } from "./server";
 import { monthKey } from "@/lib/ledger";
 import type { Transaction } from "@/types/transaction";
 
-export async function loadTransactions(today: string, view: string, id?: string) {
+export async function loadTransactions(month: string, view: string, id?: string) {
   const client = await authClient();
   if (!client) return null;
   const user = await currentUser();
@@ -18,8 +18,10 @@ export async function loadTransactions(today: string, view: string, id?: string)
       .order("date", { ascending: false }).order("created_at", { ascending: false })
       .order("id", { ascending: false });
     if (id) query = query.eq("id", id);
-    if (view === "dashboard" || view === "statistics") {
-      query = query.gte("date", monthKey(today, -5) + "-01").lt("date", monthKey(today, 1) + "-01");
+    if (view === "list" || view === "dashboard" || view === "statistics") {
+      const start = view === "list" ? month : month < "0001-06" ? "0001-01" : monthKey(month, -5);
+      query = query.gte("date", start + "-01");
+      if (month !== "9999-12") query = query.lt("date", monthKey(month, 1) + "-01");
     }
     const { data, error } = await query.range(rows.length, rows.length + 499);
     if (error) throw new Error("거래를 불러올 수 없습니다.");

@@ -7,11 +7,12 @@ import { useBudget } from "./use-budget";
 
 type Props = {
   month: string;
+  currentMonth: string;
   custom: boolean;
   close: (notice?: string) => void;
 };
 
-export function BudgetEditor({ month, custom, close }: Props) {
+export function BudgetEditor({ month, currentMonth, custom, close }: Props) {
   const [scope, setScope] = useState(custom ? "month" : "default");
   const [period, setPeriod] = useState(month);
   const [error, setError] = useState("");
@@ -58,7 +59,7 @@ export function BudgetEditor({ month, custom, close }: Props) {
             { value: "default", label: "매월 기본 예산" },
             { value: "month", label: "특정 월만 적용" },
           ]}/>
-        {monthly && <DatePicker label="적용할 월" mode="month" today={month} value={period}
+        {monthly && <DatePicker label="적용할 월" mode="month" today={currentMonth} value={period}
           onChange={next => { setPeriod(next); setError(""); }}/>}
         <label>예산 금액 (원)
           <AmountInput key={monthly ? period : "default"} name="amount"
