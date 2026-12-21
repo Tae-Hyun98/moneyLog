@@ -28,9 +28,10 @@ export function PaymentDialog({ today, bill, save }: PaymentProps) {
     if (pending) return;
     let entry = null;
     if (!payment) {
+      if (!bill.id) return setError("고정비 정보를 새로고침해 주세요.");
       const raw = String(new FormData(event.currentTarget).get("amount")).replaceAll(",", "");
       entry = {
-        title: bill.title.trim(), amount: -Number(raw), date, category: "기타", memo: bill.memo,
+        title: bill.title.trim(), amount: -Number(raw), date, category: "기타", memo: "", fixed_expense_id: bill.id,
       };
       if (!/^\d{1,12}$/.test(raw) || !validEntry(entry)) {
         setError("결제 금액은 1원부터 999,999,999,999원까지 입력해 주세요.");

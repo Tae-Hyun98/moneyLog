@@ -1,3 +1,4 @@
+import { expenseError, planKey, type MonthlyPlan } from "./monthly-plan";
 import { monthKey, validEntry } from "./ledger";
 import type { Transaction } from "@/types/transaction";
 
@@ -37,4 +38,42 @@ export function readDemo(raw: string | null, today: string): Demo {
     throw new Error("거래 내역을 읽을 수 없습니다.");
   }
   return data;
+}
+
+// Upgrade only legacy plans. Subsequent user memos are never parsed as payment links.
+export function upgradeDemoPayments() {
+  const raw = localStorage.getItem(planKey);
+  if (!raw) return;
+  const plan: MonthlyPlan = JSON.parse(raw);
+  if (expenseError(plan.expenses) || plan.expenses.every(item => item.id)) return;
+  const transactions = localStorage.getItem(demoKey);
+  const demo = transactions ? readDemo(transactions, "") : null;
+  const counts = new Map<string, number>();
+  let changed = false;
+  for (const item of plan.expenses) {
+    const base = `고정비 결제 · 예정 ${-item.amount}원 · ${item.day ? item.day + "일" : "일자 미정"}`;
+    const key = item.title.trim() + ":" + base;
+    const n = (counts.get(key) ?? 0) + 1;
+    counts.set(key, n);
+    if (item.id) continue;
+    item.id = crypto.randomUUID();
+    const months = new Set<string>();
+    for (const row of demo?.rows ?? []) {
+      const month = row.date.slice(0, 7);
+      if (row.fixed_expense_id || row.amount >= 0 || row.title.trim() !== item.title.trim() ||
+          row.memo !== base + " · " + n + "번" || months.has(month)) continue;
+      months.add(month);
+      row.fixed_expense_id = item.id;
+      row.memo = "";
+      changed = true;
+    }
+  }
+  if (raw !== localStorage.getItem(planKey) || transactions !== localStorage.getItem(demoKey)) throw new Error();
+  localStorage.setItem(planKey, JSON.stringify(plan));
+  try {
+    if (changed) localStorage.setItem(demoKey, JSON.stringify(demo));
+  } catch (error) {
+    localStorage.setItem(planKey, raw);
+    throw error;
+  }
 }

@@ -62,6 +62,7 @@ export function Editor({ item, today, month, demo, save }: Props) {
       date: field("date"),
       category: field("category"),
       memo: field("memo"),
+      fixed_expense_id: item?.fixed_expense_id,
       amount: Number(digits) * (field("type") === "income" ? 1 : -1),
     };
     if (!validEntry(entry))
@@ -79,11 +80,13 @@ export function Editor({ item, today, month, demo, save }: Props) {
             : "이 브라우저에만 저장됩니다."}
         </p>
       )}
+      {item?.fixed_expense_id && <p className="hint"><span className="mr-2 rounded-md bg-accent px-2 py-1 text-primary">고정비</span>메모를 수정해도 결제 연결이 유지됩니다.</p>}
       <form onSubmit={submit} className="space-y-5">
         <fieldset disabled={pending} className="grid min-w-0 gap-5">
           <div className="grid grid-cols-2 gap-4">
             <Select
               label="유형"
+              disabled={!!item?.fixed_expense_id}
               name="type"
               defaultValue={item && item.amount > 0 ? "income" : "expense"}
               options={[

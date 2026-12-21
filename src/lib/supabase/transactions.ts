@@ -13,7 +13,7 @@ export async function loadTransactions(month: string, view: string, id?: string)
   if (id && !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)) return rows;
 
   while (true) {
-    let query = client.from("transactions").select("id,date,title,amount,category,memo")
+    let query = client.from("transactions").select("id,date,title,amount,category,memo,fixed_expense_id")
       .eq("user_id", user.id)
       .order("date", { ascending: false }).order("created_at", { ascending: false })
       .order("id", { ascending: false });

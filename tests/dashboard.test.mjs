@@ -58,12 +58,12 @@ test("연도 경계와 짧은 달의 비교 기간, 말일 결제일을 처리�
 
 test("변경된 결제액은 해당 고정비에만 연결하고 실제 금액으로 예산을 계산한다", () => {
   const today = "2026-12-22";
-  const expenses = [bill, bill, { ...bill, amount: -80000 }];
+  const expenses = [bill, bill, { ...bill, amount: -80000 }].map((item, i) => ({ ...item, id: String(i) }));
   const metrics = rows => dashboardMetrics(rows, expenses, today, 500000);
-  const memo = metrics([]).bills[1].memo;
-  const row = { ...spend(today, -80000, bill.title), memo };
+  const fixed_expense_id = expenses[1].id;
+  const row = { ...spend(today, -80000, "수정한 거래명"), fixed_expense_id, memo: "개인 메모" };
   const paid = metrics([row]);
-  assert.equal(paid.bills.find(item => item.memo === memo).match, row);
+  assert.equal(paid.bills.find(item => item.id === fixed_expense_id).match, row);
   assert.equal(paid.reserved, 180000);
   assert.equal(paid.daily, 24000);
   assert.equal(paid.forecast, 260000);

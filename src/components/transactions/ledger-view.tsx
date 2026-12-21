@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { changeTransaction } from "@/app/(dashboard)/transactions/actions";
 import { Dashboard } from "@/components/dashboard/dashboard";
 import { expenseError, planKey, type FixedExpense } from "@/lib/monthly-plan";
 import { Trend } from "@/components/statistics/trend";
 import { Breakdown } from "@/components/statistics/breakdown";
 import { Card } from "@/components/ui/card";
-import { demoKey, isSample, readDemo, type Demo } from "@/lib/demo";
+import { demoKey, isSample, readDemo, upgradeDemoPayments, type Demo } from "@/lib/demo";
 import { summarize } from "@/lib/ledger";
 import type { Transaction } from "@/types/transaction";
 import { TransactionBrowser } from "./browser";
@@ -39,10 +39,18 @@ export function LedgerView(props: Props) {
 }
 
 function DemoLedger(props: Props) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    try {
+      upgradeDemoPayments();
+      window.dispatchEvent(new Event(planKey));
+    } catch { /* 기존 거래는 계속 조회할 수 있습니다. */ }
+    setReady(true);
+  }, []);
   const raw = useSyncExternalStore<string | null | false | undefined>(subscribe, snapshot, () => undefined);
   const plan = useSyncExternalStore(subscribe, () => props.view === "dashboard" ? snapshot(planKey) : null, () => null);
   const [error, setError] = useState("");
-  if (raw === undefined) return <p role="status">거래를 불러오는 중입니다.</p>;
+  if (!ready || raw === undefined) return <p role="status">거래를 불러오는 중입니다.</p>;
   let demo: Demo;
   try {
     if (raw === false) throw new Error();
@@ -64,6 +72,10 @@ function DemoLedger(props: Props) {
 
   const save: typeof changeTransaction = async (id, entry, payment) => {
     const rows = [...demo.rows];
+    if (entry?.fixed_expense_id && rows.some(row => row.id !== id &&
+      row.fixed_expense_id === entry.fixed_expense_id && row.date.slice(0, 7) === entry.date.slice(0, 7))) {
+      return "이미 등록된 결제입니다. 거래 내역을 확인해 주세요.";
+    }
     if (id) {
       const index = rows.findIndex(row => row.id === id);
       if (index < 0) return "이미 삭제된 거래입니다.";

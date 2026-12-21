@@ -81,7 +81,7 @@ export function Schedule({ metrics, today, save }: { metrics: DashboardMetrics }
         {pending.map(bill => {
           const { title, due: date, amount } = bill;
           const status = !date ? "일자 미정" : date < day ? "결제일 지남" : date === day ? "오늘 결제 예정" : `D-${date - day}`;
-          return <li key={JSON.stringify([title, bill.memo])} className="flex flex-wrap items-center gap-3 py-4">
+          return <li key={bill.id} className="flex flex-wrap items-center gap-3 py-4">
             <span className="grid size-10 place-items-center rounded-xl bg-background text-sm font-semibold text-muted-foreground">{date ? date + "일" : "미정"}</span>
             <div className="min-w-0 flex-1">
               <p className="break-all font-medium">{title}</p>
@@ -104,7 +104,7 @@ export function Schedule({ metrics, today, save }: { metrics: DashboardMetrics }
               <p className="font-medium text-foreground">{bill.title}</p>
               <p>{bill.match.date.slice(5).replace("-", ".")} · {won(-bill.match.amount)}</p>
             </div>
-            {bill.match.memo === bill.memo
+            {bill.id && bill.match.fixed_expense_id === bill.id
               ? <PaymentDialog bill={bill} today={today} save={save}/>
               : <Link className="text-link py-2" href={`/transactions/${bill.match.id}/edit`}>거래 보기</Link>}
           </div>

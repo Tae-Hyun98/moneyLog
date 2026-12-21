@@ -24,7 +24,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
         <div className="md:hidden"><Brand/></div>
         <span className="hidden font-medium text-muted-foreground md:block">내 가계부</span>
         <div className="flex items-center gap-1">
-          <span className="mr-1 border-r pr-3 text-xs text-muted-foreground">{user ? "내 계정" : "데모"}</span>
+          {!user && <span className="mr-1 border-r pr-3 text-xs text-muted-foreground">데모</span>}
           <ThemeButton/>
           {user ? <Logout/> : <Link href="/login" className="icon" aria-label="로그인"><LogIn size={18}/></Link>}
         </div>

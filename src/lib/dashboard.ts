@@ -15,18 +15,8 @@ export function dashboardMetrics(rows: Transaction[], expenses: FixedExpense[], 
   let previousSpend = 0;
   let elapsed = 0;
   let scheduled = 0;
-  const occurrences = new Map<string, number>();
-  const planned = expenses.map(item => {
-    const base = `고정비 결제 · 예정 ${-item.amount}원 · ${item.day ? item.day + "일" : "일자 미정"}`;
-    const key = item.title.trim() + ":" + base;
-    const occurrence = (occurrences.get(key) ?? 0) + 1;
-    occurrences.set(key, occurrence);
-    const memo = base + " · " + occurrence + "번";
-    return { ...item, memo, due: item.day ? Math.min(item.day, last) : null };
-  });
+  const planned = expenses.map(item => ({ ...item, due: item.day ? Math.min(item.day, last) : null }));
   const linked = new Map<string, Transaction>();
-  const paymentKey = (row: { title: string; memo: string }) => row.title.trim() + ":" + row.memo;
-  const keys = new Set(planned.map(paymentKey));
   const matches = new Map<string, Transaction[]>();
   const matchKey = (row: FixedExpense) => row.amount + ":" + row.title.trim();
   for (const row of rows) {
@@ -39,9 +29,8 @@ export function dashboardMetrics(rows: Transaction[], expenses: FixedExpense[], 
     if (period !== month) continue;
     if (row.date <= today) elapsed -= row.amount;
     else scheduled -= row.amount;
-    const payment = paymentKey(row);
-    if (keys.has(payment) && !linked.has(payment)) {
-      linked.set(payment, row);
+    if (row.fixed_expense_id) {
+      linked.set(row.fixed_expense_id, row);
       continue;
     }
     const key = matchKey(row);
@@ -56,7 +45,7 @@ export function dashboardMetrics(rows: Transaction[], expenses: FixedExpense[], 
   let recordedFixed = 0;
   let futureVariable = scheduled;
   const bills = planned.sort((a, b) => (a.due ?? 32) - (b.due ?? 32)).map(item => {
-    const match = linked.get(paymentKey(item)) ?? matches.get(matchKey(item))?.pop();
+    const match = (item.id ? linked.get(item.id) : undefined) ?? matches.get(matchKey(item))?.pop();
     if (!match) reserved -= item.amount;
     else if (match.date <= today) recordedFixed -= match.amount;
     else futureVariable += match.amount;

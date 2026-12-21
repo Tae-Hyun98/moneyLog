@@ -1,4 +1,4 @@
-export type FixedExpense = { title: string; amount: number; day?: number };
+export type FixedExpense = { id?: string; title: string; amount: number; day?: number };
 export const planKey = "moneylog:demo:monthly-plan:v1";
 export type MonthlyPlan = {
   gross: number;
@@ -42,6 +42,9 @@ export function expenseError(expenses: FixedExpense[]): string | null {
     || item.title.length > 50 || typeof item.amount !== "number" || item.amount >= 0 || !validAmount(-item.amount))) {
     return "고정비마다 항목명과 1원 이상의 금액을 입력해 주세요.";
   }
+  const ids = expenses.map(item => item.id).filter(id => id !== undefined);
+  if (ids.some(id => typeof id !== "string" || !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id))
+    || new Set(ids).size !== ids.length) return "고정비 식별자가 올바르지 않습니다.";
   if (expenses.some(({ day }) => day !== undefined && (!Number.isInteger(day) || day < 1 || day > 31))) {
     return "결제일은 1일부터 31일 사이로 선택해 주세요.";
   }
