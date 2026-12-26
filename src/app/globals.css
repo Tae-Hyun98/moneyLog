@@ -91,6 +91,13 @@
   .action:not(:disabled):active { background: color-mix(in srgb, var(--button) 86%, black); }
   .action:disabled { @apply bg-hover text-muted-foreground cursor-not-allowed; }
   .icon { @apply inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-hover hover:text-foreground active:bg-accent; }
+  .icon-tooltip {
+    @apply pointer-events-none invisible absolute right-0 top-full z-30 mt-1.5 whitespace-nowrap rounded-md bg-foreground px-2.5 py-1.5 text-xs font-medium text-background shadow-sm;
+  }
+  .icon:focus-visible > .icon-tooltip { visibility: visible; }
+  @media (hover: hover) {
+    .icon:hover > .icon-tooltip { visibility: visible; }
+  }
   .text-link { @apply font-medium text-primary underline-offset-4 hover:underline active:text-foreground; }
   .hint { @apply text-muted-foreground text-sm; }
 }

@@ -3,6 +3,7 @@ import { BudgetPanel } from "@/components/budget/panel";
 import { getToday } from "@/lib/today";
 import { Card } from "@/components/ui/card";
 import { ThemeSelect } from "@/components/layout/theme";
+import { InstallApp } from "@/components/layout/install-app";
 
 export default async function Settings() {
   const [today, user] = await Promise.all([getToday(), currentUser()]);
@@ -14,5 +15,6 @@ export default async function Settings() {
       <p className="hint">선택한 모드는 이 브라우저에 저장됩니다.</p>
     </Card>
     <Card className="max-w-xl space-y-3"><h2>프로필</h2><p className="hint break-all">{user ? user.username : "예시 사용자 · demo@example.com"}</p></Card>
+    <InstallApp/>
   </>;
 }

@@ -10,6 +10,7 @@ import { LogIn } from "lucide-react";
 import { Brand } from "@/components/layout/brand";
 import { Navigation } from "@/components/layout/navigation";
 import { ThemeButton } from "@/components/layout/theme";
+import { InstallProvider } from "@/components/layout/install-app";
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
@@ -29,7 +30,9 @@ export default async function Layout({ children }: { children: React.ReactNode }
           {user ? <Logout/> : <Link href="/login" className="icon" aria-label="로그인"><LogIn size={18}/></Link>}
         </div>
       </header>
-      <main className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:gap-6 md:pt-8 sm:px-8 xl:px-12 xl:pt-10 md:pb-12">{children}</main>
+      <main className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:gap-6 md:pt-8 sm:px-8 xl:px-12 xl:pt-10 md:pb-12">
+        <InstallProvider>{children}</InstallProvider>
+      </main>
     </div>
   </BudgetOwner>;
 }
