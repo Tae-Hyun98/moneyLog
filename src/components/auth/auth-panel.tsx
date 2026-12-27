@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { authConfig } from "@/lib/supabase/config";
-import { localMaster } from "@/lib/supabase/server";
+import { masterAccount } from "@/lib/supabase/server";
 import { AuthForm } from "./auth-form";
 
 export async function AuthPanel() {
@@ -10,10 +10,10 @@ export async function AuthPanel() {
       <h1>로그인</h1>
       {!authConfig() ? (
         <Link className="action w-full" href="/dashborad">데모 둘러보기</Link>
-      ) : await localMaster() ? (
+      ) : await masterAccount() ? (
         <AuthForm/>
       ) : (
-        <p className="hint">현재 로그인은 로컬 개발 환경에서만 사용할 수 있습니다.</p>
+        <p className="hint">이 환경에서는 로그인을 사용할 수 없습니다.</p>
       )}
     </Card>
   );
