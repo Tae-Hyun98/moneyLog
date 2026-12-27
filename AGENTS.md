@@ -120,6 +120,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - 기존 사용자 데이터를 임의로 삭제하거나 초기화하지 않는다.
 - 데이터 저장 구조 변경 시 기존 데이터 호환성을 고려한다.
 - 개인정보와 금융 정보를 로그에 출력하지 않는다.
+- 페이지 메타데이터에는 개인 정보, 거래 ID, 조회 조건을 넣지 않는다. 공개 데모의 대표 주소는 https://wonsnap.vercel.app/ 이며 개인 화면은 noindex로 유지한다.
 - API 키, 비밀번호, 인증 정보를 코드에 직접 작성하지 않는다.
 - 실제 사용자 데이터와 테스트 데이터를 구분한다.
 - 샘플 데이터를 실제 저장 데이터로 취급하지 않는다.

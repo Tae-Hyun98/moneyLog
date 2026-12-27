@@ -1,4 +1,5 @@
-import type { Viewport } from "next";
+import type { Metadata, Viewport } from "next";
+import { siteName, siteUrl } from "@/lib/metadata";
 import { ThemeProvider } from "next-themes";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
@@ -10,7 +11,10 @@ export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
 };
 
-export const metadata = {
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  applicationName: siteName,
+  robots: { index: false, follow: false },
   title: "원스냅 (WonSnap) | 나의 가계부",
   description: "매달 수입과 지출을 한눈에 확인하세요.",
   icons: { icon: "/wonsnap-192.png", apple: "/wonsnap-180.png" },

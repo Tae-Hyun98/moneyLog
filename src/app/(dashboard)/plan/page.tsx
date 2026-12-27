@@ -1,7 +1,14 @@
+import { pageMetadata } from "@/lib/metadata";
 import { redirect } from "next/navigation";
 import { Planner } from "@/components/plan/planner";
 import { emptyPlan, planError } from "@/lib/monthly-plan";
 import { currentUser, authClient } from "@/lib/supabase/server";
+
+export const metadata = pageMetadata(
+  "급여·고정비",
+  "급여와 공제액으로 예상 실수령액을 확인하고 정기 지출과 결제일을 관리하세요.",
+  "/plan",
+);
 
 export default async function PlanPage() {
   const client = await authClient();

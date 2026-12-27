@@ -1,9 +1,16 @@
+import { pageMetadata } from "@/lib/metadata";
 import { currentUser } from "@/lib/supabase/server";
 import { BudgetPanel } from "@/components/budget/panel";
 import { getToday } from "@/lib/today";
 import { Card } from "@/components/ui/card";
 import { ThemeSelect } from "@/components/layout/theme";
 import { InstallApp } from "@/components/layout/install-app";
+
+export const metadata = pageMetadata(
+  "설정",
+  "기본 예산과 월별 예산을 관리하고 화면 테마와 홈 화면 설치 방법을 확인하세요.",
+  "/settings",
+);
 
 export default async function Settings() {
   const [today, user] = await Promise.all([getToday(), currentUser()]);
