@@ -11,10 +11,10 @@ export const viewport: Viewport = {
 };
 
 export const metadata = {
-  title: "MoneyLog | 나의 가계부",
+  title: "원스냅 (WonSnap) | 나의 가계부",
   description: "매달 수입과 지출을 한눈에 확인하세요.",
-  icons: { icon: "/moneylog-192.png", apple: "/moneylog-180.png" },
-  appleWebApp: { capable: true, title: "MoneyLog" },
+  icons: { icon: "/wonsnap-192.png", apple: "/wonsnap-180.png" },
+  appleWebApp: { capable: true, title: "원스냅" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

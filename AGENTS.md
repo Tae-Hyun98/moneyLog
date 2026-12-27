@@ -16,7 +16,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-# MoneyLog 개발 지침
+# 원스냅 (WonSnap) 개발 지침
 
 ## 1. 프로젝트 개요
 

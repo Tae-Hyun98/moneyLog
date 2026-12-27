@@ -52,10 +52,10 @@ export function InstallApp() {
   const { request, install, failed } = state;
   return <Card className="max-w-xl space-y-4">
     <h2>홈 화면에 추가</h2>
-    <p className="hint">MoneyLog 아이콘을 눌러 대시보드를 열 수 있습니다. 인터넷 연결이 필요합니다.</p>
+    <p className="hint">원스냅 아이콘을 눌러 대시보드를 열 수 있습니다. 인터넷 연결이 필요합니다.</p>
     {request ? (
       <button type="button" className="action w-full sm:w-auto" onClick={install}>
-        <Download size={17}/>MoneyLog 설치
+        <Download size={17}/>원스냅 설치
       </button>
     ) : (
       <dl className="space-y-3 rounded-xl bg-background p-4">

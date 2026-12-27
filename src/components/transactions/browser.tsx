@@ -35,7 +35,7 @@ export function TransactionBrowser({ transactions, today, month, date }: Props) 
       const file = new Blob([transactionCsv(rows, isSample)], { type: "text/csv;charset=utf-8" });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(file);
-      link.download = `MoneyLog_거래내역_${date || month}.csv`;
+      link.download = `WonSnap_거래내역_${date || month}.csv`;
       try {
         link.click();
       } finally {
