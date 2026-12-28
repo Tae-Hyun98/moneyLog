@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { AmountInput } from "@/components/ui/amount-input";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Select } from "@/components/ui/select";
@@ -13,6 +13,7 @@ type Props = {
 };
 
 export function BudgetEditor({ month, currentMonth, custom, close }: Props) {
+  const amountField = useRef<HTMLInputElement>(null);
   const [scope, setScope] = useState(custom ? "month" : "default");
   const [period, setPeriod] = useState(month);
   const [error, setError] = useState("");
@@ -62,10 +63,17 @@ export function BudgetEditor({ month, currentMonth, custom, close }: Props) {
         {monthly && <DatePicker label="적용할 월" mode="month" today={currentMonth} value={period}
           onChange={next => { setPeriod(next); setError(""); }}/>}
         <label>예산 금액 (원)
-          <AmountInput key={monthly ? period : "default"} name="amount"
+          <AmountInput ref={amountField} className="h-14 bg-accent text-xl font-bold md:text-xl" key={monthly ? period : "default"} name="amount"
             defaultValue={target.amount?.toLocaleString("ko-KR") ?? ""}
             placeholder="예) 1,500,000" required />
         </label>
+        <div className="-mt-2 flex gap-2">
+          {[80, 120, 150].map(n => <button type="button" key={n}
+            className="min-h-11 flex-1 rounded-xl border text-sm font-semibold hover:bg-hover" onClick={() => {
+              if (amountField.current) amountField.current.value = (n * 10000).toLocaleString("ko-KR");
+              setError("");
+            }}>{n}만원</button>)}
+        </div>
         {target.legacy && <button type="button" className="text-link text-left" onClick={() => apply(target.legacy ?? null)}>
           이 브라우저의 기존 예산 {won(target.legacy)}을 계정에 저장
         </button>}

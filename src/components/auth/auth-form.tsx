@@ -17,7 +17,7 @@ export function AuthForm() {
           placeholder="비밀번호 입력"/>
       </label>
       {state.error && <p role="alert" className="text-expense">{state.error}</p>}
-      <button className="action w-full" disabled={pending}>{pending ? "로그인 중…" : "로그인"}</button>
+      <button className="action min-h-[54px] w-full text-base" disabled={pending}>{pending ? "로그인 중…" : "로그인"}</button>
     </form>
   );
 }

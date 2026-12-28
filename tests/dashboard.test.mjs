@@ -70,3 +70,30 @@ test("변경된 결제액은 해당 고정비에만 연결하고 실제 금액�
   assert.equal(metrics([{ ...row, date: "2026-11-22" }]).reserved, 280000);
   assert.equal(metrics([row, spend(today, -100000, bill.title)]).reserved, 80000);
 });
+
+test("하루 지갑에는 오늘 쓴 생활비만 반영하고 고정비를 이중 차감하지 않는다", () => {
+  const today = "2026-12-22";
+  const rows = [
+    spend("2026-12-21", -5000), spend("2026-12-23", -4000),
+    spend(today, 200000), spend(today, -14500),
+    { ...spend(today, -93000), fixed_expense_id: "phone" },
+    spend(today, -12000, "구독료"), spend(today, -12000, "구독료"),
+  ];
+  const plans = [{ ...bill, id: "phone" }, { title: "구독료", amount: -12000 }];
+  for (const budget of [null, 10000, 200000]) {
+    assert.equal(dashboardMetrics(rows, plans, today, budget).todaySpent, 26500);
+  }
+  assert.equal(dashboardMetrics([], [], today, null).todaySpent, 0);
+  assert.equal(dashboardMetrics([spend(today, 500)], [], today, null).todaySpent, 0);
+  assert.equal(dashboardMetrics(rows, plans, "2027-01-01", null).todaySpent, 0);
+});
+
+test("일회성 지출은 지정한 월에만 빼두고 반복 지출은 해가 바뀌어도 유지한다", () => {
+  const plans = [bill, { title: "약속", month: "2026-12", amount: -30000, day: 22 }];
+  const dec = dashboardMetrics([], plans, "2026-12-22", 200000);
+  assert.equal(dec.reserved, 130000);
+  assert.equal(dec.daily, 7000);
+  const jan = dashboardMetrics([], plans, "2027-01-01", 200000);
+  assert.equal(jan.reserved, 100000);
+  assert.equal(jan.bills.length, 1);
+});

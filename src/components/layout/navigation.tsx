@@ -1,29 +1,39 @@
 "use client";
 
 import Link from "next/link";
+import { TransactionTrigger } from "@/components/transactions/trigger";
 import { usePathname, useSearchParams } from "next/navigation";
 import { monthLink, validMonth } from "@/lib/calendar";
-import { LayoutDashboard, ReceiptText, ChartColumnIncreasing, Settings, Wallet } from "lucide-react";
+import { House, ReceiptText, ChartColumn, Settings, Plus } from "lucide-react";
 
 const links = [
-  ["/dashborad", "대시보드", LayoutDashboard],
-  ["/transactions", "거래 내역", ReceiptText],
-  ["/plan", "급여·고정비", Wallet],
-  ["/statistics", "통계", ChartColumnIncreasing],
-  ["/settings", "설정", Settings],
+  ["/dashborad", "홈", House],
+  ["/transactions", "내역", ReceiptText],
+  ["/transactions/new", "빠른 기록", Plus],
+  ["/statistics", "통계", ChartColumn],
+  ["/manage", "관리", Settings],
 ] as const;
 
 export function Navigation() {
   const path = usePathname();
-  const month = useSearchParams().get("month");
-  return <nav aria-label="주 메뉴" className="flex justify-around gap-0.5 px-1 pt-1.5 pb-[calc(.375rem+env(safe-area-inset-bottom))] md:flex-col md:gap-1 md:p-4">
+  const query = useSearchParams();
+  const month = query.get("month");
+  return <nav aria-label="주 메뉴" className="flex items-center justify-around px-1 pt-2 pb-[calc(.5rem+env(safe-area-inset-bottom))] md:flex-col md:items-stretch md:gap-2 md:p-4">
     {links.map(([url, title, Icon]) => {
-      const active = path === url || path.startsWith(url + "/") ||
-        (url === "/dashborad" && (path === "/" || path === "/dashboard"));
-      const href = validMonth(month) && url !== "/plan" && url !== "/settings" ? monthLink(url, month) : url;
-      return <Link key={url} href={href} aria-current={active ? "page" : undefined}
-        className="flex flex-1 flex-col items-center gap-1 rounded-lg py-2 text-[11px] min-[360px]:text-xs font-medium text-muted-foreground hover:bg-hover hover:text-foreground active:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-primary aria-[current=page]:bg-accent md:flex-row md:gap-3 md:px-3 md:py-3 md:text-[15px]">
-        <Icon className="max-md:size-[21px]" size={19} strokeWidth={active ? 2 : 1.7}/>{title}
+      const add = url === "/transactions/new";
+      const active = url === path || (url === "/dashborad" && ["/", "/dashboard"].includes(path)) ||
+        (url === "/manage" && ["/plan", "/settings", "/scheduled"].includes(path)) ||
+        (url === "/transactions" && path.endsWith("/edit"));
+      const selected = query.get("date");
+      if (add) return <TransactionTrigger key={url} target={{ month: month ?? undefined, date: path === "/transactions" ? selected ?? undefined : undefined }}
+        aria-label={title} className="action mx-1 size-12 rounded-2xl p-0 md:order-last md:mx-0 md:mt-5 md:w-full">
+        <Icon size={24} aria-hidden/><span className="max-md:sr-only">{title}</span>
+      </TransactionTrigger>;
+      const href = validMonth(month) && url !== "/manage" ? monthLink(url, month) : url;
+      return <Link key={url} href={href} aria-label={title} aria-current={active ? "page" : undefined}
+        className="flex min-h-12 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[13px] font-medium text-muted-foreground hover:bg-hover hover:text-foreground aria-[current=page]:font-bold aria-[current=page]:text-primary md:flex-row md:justify-start md:gap-3 md:px-4 md:text-base md:aria-[current=page]:bg-accent">
+        <Icon size={21} strokeWidth={active ? 2.4 : 1.9} aria-hidden/>
+        <span>{title}</span>
       </Link>;
     })}
   </nav>;

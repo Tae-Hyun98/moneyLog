@@ -14,16 +14,18 @@ const paymentDays = [
 ];
 
 type Props = {
+  month: string;
   item?: FixedExpense;
   onClose: () => void;
   onApply: (item: FixedExpense | null) => void;
 };
 
-export function ExpenseDialog({ item, onClose, onApply }: Props) {
+export function ExpenseDialog({ item, month, onClose, onApply }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const price = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState(item?.title ?? "");
   const [day, setDay] = useState(String(item?.day ?? ""));
+  const [once, setOnce] = useState(!!item?.month);
   const [error, setError] = useState("");
   const [removing, setRemoving] = useState(false);
 
@@ -36,6 +38,7 @@ export function ExpenseDialog({ item, onClose, onApply }: Props) {
     const digits = (price.current?.value ?? "").replaceAll(",", "");
     const expense = {
       title: title.trim(),
+      month: once ? item?.month ?? month : undefined,
       day: day ? Number(day) : undefined,
       amount: /^\d{1,12}$/.test(digits) ? -Number(digits) : NaN,
     };
@@ -53,7 +56,7 @@ export function ExpenseDialog({ item, onClose, onApply }: Props) {
     >
       <div className="mb-5 flex items-center justify-between">
         <h2 id="expense-heading" className="text-xl">
-          {item ? "고정비 수정" : "고정비 추가"}
+          {item ? "지출 일정 수정" : "지출 일정 추가"}
         </h2>
         <button
           type="button"
@@ -70,6 +73,11 @@ export function ExpenseDialog({ item, onClose, onApply }: Props) {
         onSubmit={submit}
         onChange={() => setError("")}
       >
+        <div className="tabs" role="group" aria-label="반복 주기">
+          <button type="button" aria-pressed={once} onClick={() => setOnce(true)}>한 번만</button>
+          <button type="button" aria-pressed={!once} onClick={() => setOnce(false)}>매달 반복</button>
+        </div>
+        {once && <p className="hint">{item?.month ?? month}에만 반영해요.</p>}
         <label>
           항목명
           <Input
@@ -99,7 +107,7 @@ export function ExpenseDialog({ item, onClose, onApply }: Props) {
           </div>
         )}
         <label>
-          월 금액 (원)
+          결제 금액 (원)
           <AmountInput
             ref={price}
             required
@@ -127,7 +135,7 @@ export function ExpenseDialog({ item, onClose, onApply }: Props) {
             <button
               type="button"
               className="icon mr-auto text-expense"
-              aria-label="고정비 삭제"
+              aria-label="일정 삭제"
               onClick={() => setRemoving(true)}
             >
               <Trash2 size={18} />
@@ -137,14 +145,14 @@ export function ExpenseDialog({ item, onClose, onApply }: Props) {
             취소
           </button>
           <button type="submit" className="action">
-            {item ? "수정" : "추가"}
+            {item ? "목록에 반영" : "목록에 추가"}
           </button>
         </div>
       </form>
       {removing && (
         <div>
           <p className="break-all">
-            {item?.title} 항목을 고정비에서 삭제할까요?
+            {item?.title} 항목을 일정에서 삭제할까요?
           </p>
           <p className="hint mt-2">이미 등록한 지출은 유지됩니다.</p>
           <div className="mt-5 flex justify-end gap-4">

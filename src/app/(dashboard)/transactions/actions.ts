@@ -29,8 +29,9 @@ export async function changeTransaction(id: string | null, entry: Omit<Transacti
   } else {
     if (!validEntry(entry)) return "거래 입력값을 확인해 주세요.";
     const { date, title, amount, category, memo } = entry;
+    const { iso } = await getToday();
+    if (date > iso) return "오늘까지의 거래만 기록할 수 있습니다.";
     if (!id && entry.fixed_expense_id != null) {
-      const { iso } = await getToday();
       const month = iso.slice(0, 7);
       if (!date.startsWith(month) || date > iso || amount >= 0) return "이번 달 결제일과 금액을 확인해 주세요.";
       const [expenses, rows] = await Promise.all([loadFixedExpenses(), loadTransactions(month, "list")]);

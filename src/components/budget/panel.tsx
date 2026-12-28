@@ -1,12 +1,12 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { Pencil, X } from "lucide-react";
+import { CalendarRange, Pencil, X } from "lucide-react";
 import { usageLabel, won } from "@/lib/money";
 import { BudgetEditor } from "./editor";
 import { useBudget } from "./use-budget";
 
-export function BudgetPanel({ today, month, currentMonth = month, spent }: { today?: string; month: string; currentMonth?: string; spent?: number }) {
+export function BudgetPanel({ month, currentMonth = month, spent, menu = false }: { menu?: boolean; month: string; currentMonth?: string; spent?: number }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [session, setSession] = useState(0);
@@ -29,39 +29,39 @@ export function BudgetPanel({ today, month, currentMonth = month, spent }: { tod
   const summary = spent !== undefined && budget !== null;
 
   return (
-    <div>
+    <div className="@container">
+      {menu ? <button className="menu-row" type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+        <span><CalendarRange/></span>월 예산<span className="max-w-[55%] break-all text-right text-sm">{budget ? won(budget) : "설정하기"}</span>
+      </button> : <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2>{summary ? (remaining < 0 ? "초과 지출" : "남은 예산") : title}</h2>
-        <button type="button" aria-haspopup="dialog" className={budget ? "text-link py-1" : "action"}
+        <h2>{summary ? (remaining < 0 ? "초과 지출" : "남은 월 예산") : title}</h2>
+        <button type="button" aria-haspopup="dialog" className={budget ? "text-link min-h-11 text-sm" : "action"}
           onClick={() => dialog.current?.showModal()}>
           {budget ? <span className="inline-flex items-center gap-2"><Pencil size={15}/>예산 수정</span> : "예산 설정하기"}
         </button>
       </div>
       {!budget ? (
-        <p className="hint mt-3">예산을 설정하면 남은 금액과 사용률을 확인할 수 있어요.</p>
+        <p className="hint mt-3">{spent !== undefined && month === currentMonth ? "월 예산을 정하면 남은 기간의 하루 권장액을 계산해요." : "예산을 정하면 남은 금액을 확인할 수 있어요."}</p>
       ) : summary ? (
         <>
-          <strong className={`mt-2 mb-4 block break-all text-[32px] leading-tight tracking-tight sm:text-[38px] ${remaining <= 0 ? "text-expense" : ""}`}>
+          <strong className={`mt-2 mb-4 block break-all leading-tight tracking-tight ${Math.abs(remaining) >= 1e12 ? "text-[clamp(18px,8cqi,38px)]" : "text-[clamp(22px,10cqi,38px)]"} ${remaining <= 0 ? "text-expense" : ""}`}>
             {Math.abs(remaining).toLocaleString("ko-KR")}<span className="ml-1 text-[0.6em]">원</span>
           </strong>
-          <div className="hint flex flex-wrap justify-between gap-1">
-            <b className={tone}>{usageLabel(spent, budget)} 사용{remaining === 0 && " · 전액 사용"}</b>
-            <span>{title} {won(budget)}</span>
-          </div>
-          <div aria-hidden="true" className={`my-2 h-3 overflow-hidden rounded-full bg-border ${tone}`}>
+          <div aria-hidden="true" className={`mb-2 h-2.5 overflow-hidden rounded-full bg-border ${tone}`}>
             <div className="h-full rounded-full bg-current" style={{ width: Math.min(usage, 100) + "%" }}/>
           </div>
           <div className="hint flex flex-wrap justify-between gap-1">
-            <span>지출 {won(spent)}</span>
-            {today && month === currentMonth && <span>{Number(month.slice(-2))}월 {Number(today.slice(-2))}일 기준</span>}
+            <span className="break-all">{title} {won(budget)}</span>
+            <b className={`break-all ${tone}`}>{usageLabel(spent, budget)} 사용</b>
           </div>
         </>
       ) : (
         <div className="mt-3 space-y-1">
-          <p className="text-2xl font-semibold">{won(budget)}</p>
-          <p className="hint">매월 기본 예산 {base ? won(base) : "미설정"}{override ? " · 이번 달 별도 적용" : ""}</p>
+          <p className="break-all text-[min(8cqi,24px)] font-semibold">{won(budget)}</p>
+          <p className="hint wrap-anywhere">매월 기본 예산 {base ? won(base) : "미설정"}{override ? " · 이번 달 별도 적용" : ""}</p>
         </div>
       )}
+      </>}
       {status === "local" && <p className="hint mt-3">예산 테이블 연결 전까지 이 브라우저에만 저장됩니다.</p>}
       {message && <p className="hint mt-3" role="status">{message}</p>}
       <dialog

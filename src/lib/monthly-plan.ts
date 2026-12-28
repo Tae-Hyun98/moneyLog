@@ -1,4 +1,4 @@
-export type FixedExpense = { id?: string; title: string; amount: number; day?: number };
+export type FixedExpense = { id?: string; title: string; amount: number; day?: number; month?: string };
 export const planKey = "moneylog:demo:monthly-plan:v1";
 export type MonthlyPlan = {
   gross: number;
@@ -32,7 +32,7 @@ export function calculatePlan(plan: MonthlyPlan) {
   const insurance = pension + health + care + employment;
   const deductions = insurance + (plan.income_tax ?? 0) + (plan.local_tax ?? 0) + plan.other;
   const net = plan.gross - deductions;
-  const fixed = plan.expenses.reduce((sum, item) => sum - item.amount, 0);
+  const fixed = plan.expenses.filter(item => !item.month).reduce((sum, item) => sum - item.amount, 0);
   return { pension, health, care, employment, insurance, deductions, net, fixed, remaining: net - fixed };
 }
 
@@ -42,6 +42,8 @@ export function expenseError(expenses: FixedExpense[]): string | null {
     || item.title.length > 50 || typeof item.amount !== "number" || item.amount >= 0 || !validAmount(-item.amount))) {
     return "고정비마다 항목명과 1원 이상의 금액을 입력해 주세요.";
   }
+  if (expenses.some(item => item.month !== undefined && (typeof item.month !== "string" ||
+    !/^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(item.month)))) return "예정 지출의 적용 월을 확인해 주세요.";
   const ids = expenses.map(item => item.id).filter(id => id !== undefined);
   if (ids.some(id => typeof id !== "string" || !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id))
     || new Set(ids).size !== ids.length) return "고정비 식별자가 올바르지 않습니다.";

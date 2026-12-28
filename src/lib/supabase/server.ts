@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies, headers } from "next/headers";
 import { cache } from "react";
+import { readPreferences } from "@/lib/preferences";
 import { authConfig } from "./config";
 
 export async function authClient(writable = false) {
@@ -43,5 +44,7 @@ export const currentUser = cache(async () => {
   const master = await masterAccount();
   if (!client || !master) return null;
   const { data, error } = await client.auth.getUser();
-  return !error && data.user?.id === master.uid ? { id: master.uid, username: master.username } : null;
+  return !error && data.user?.id === master.uid ? {
+    id: master.uid, username: master.username, preferences: readPreferences(data.user.user_metadata),
+  } : null;
 });

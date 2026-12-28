@@ -15,7 +15,7 @@ export function dashboardMetrics(rows: Transaction[], expenses: FixedExpense[], 
   let previousSpend = 0;
   let elapsed = 0;
   let scheduled = 0;
-  const planned = expenses.map(item => ({ ...item, due: item.day ? Math.min(item.day, last) : null }));
+  const planned = expenses.filter(item => !item.month || item.month === month).map(item => ({ ...item, due: item.day ? Math.min(item.day, last) : null }));
   const linked = new Map<string, Transaction>();
   const matches = new Map<string, Transaction[]>();
   const matchKey = (row: FixedExpense) => row.amount + ":" + row.title.trim();
@@ -66,7 +66,10 @@ export function dashboardMetrics(rows: Transaction[], expenses: FixedExpense[], 
       : bill.due ?? 32;
     return order(a) - order(b);
   });
-  return { bills, day, remainingDays, reserved, daily, available, forecast, cutoff, currentSpend, previousSpend };
+  const matchedRows = new Set(bills.map(bill => bill.match).filter(Boolean));
+  const todaySpent = rows.reduce((sum, row) =>
+    row.date === today && row.amount < 0 && !row.fixed_expense_id && !matchedRows.has(row) ? sum - row.amount : sum, 0);
+  return { bills, day, remainingDays, reserved, daily, available, forecast, cutoff, currentSpend, previousSpend, todaySpent };
 }
 
 export type DashboardMetrics = ReturnType<typeof dashboardMetrics>;

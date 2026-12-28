@@ -1,4 +1,5 @@
 import { pageMetadata } from "@/lib/metadata";
+import { getToday } from "@/lib/today";
 import { redirect } from "next/navigation";
 import { Planner } from "@/components/plan/planner";
 import { emptyPlan, planError } from "@/lib/monthly-plan";
@@ -11,8 +12,9 @@ export const metadata = pageMetadata(
 );
 
 export default async function PlanPage() {
+  const month = (await getToday()).iso.slice(0, 7);
   const client = await authClient();
-  if (!client) return <Planner demo initial={emptyPlan} revision={null}/>;
+  if (!client) return <Planner month={month} demo initial={emptyPlan} revision={null}/>;
   const user = await currentUser();
   if (!user) redirect("/login");
   const { data, error } = await client.from("monthly_plans")
@@ -21,5 +23,5 @@ export default async function PlanPage() {
   if (error || (data && planError(data))) {
     return <p role="alert">급여와 고정비를 불러오지 못했습니다. 연결과 monthly_plans 테이블을 확인한 후 새로고침해 주세요.</p>;
   }
-  return <Planner demo={false} initial={data ?? emptyPlan} revision={data?.revision ?? null}/>;
+  return <Planner month={month} demo={false} initial={data ?? emptyPlan} revision={data?.revision ?? null}/>;
 }

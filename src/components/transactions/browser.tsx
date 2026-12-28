@@ -1,34 +1,69 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { Download } from "lucide-react";
+import { TransactionTrigger } from "./trigger";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Plus, Download, Search, SlidersHorizontal } from "lucide-react";
 import { isSample } from "@/lib/demo";
 import { transactionCsv } from "@/lib/transaction-csv";
-import { monthLink } from "@/lib/calendar";
+import { calendarMonth, monthLink } from "@/lib/calendar";
 import type { Transaction } from "@/types/transaction";
 import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Select } from "@/components/ui/select";
+import { categories } from "@/lib/ledger";
+import { won } from "@/lib/money";
+import { DayStrip } from "./day-strip";
 import { TransactionList } from "./list";
 
-type Props = { transactions: Transaction[]; today: string; month: string; date: string };
+type Props = { transactions: Transaction[]; today: string; month: string };
 
-export function TransactionBrowser({ transactions, today, month, date }: Props) {
+export function TransactionBrowser({ transactions, today, month }: Props) {
   const router = useRouter();
-  const [query,setQuery] = useState("");
-  const [type,setType] = useState("");
-  const [category,setCategory] = useState("");
+  const params = useSearchParams();
+  const [query, setQuery] = useState("");
   const [downloadError, setDownloadError] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const group = params.get("category") ?? "";
+  const category = categories.includes(group) ? group : "";
+  const kind = params.get("type");
+  const type = kind === "income" ? "수입" : kind === "expense" ? "지출" : "";
+  const mode = params.get("view");
+  const view = mode === "month" ? "월 전체" : mode === "calendar" ? "달력" : "일별";
+  const days = calendarMonth(month + "-01").days;
+  const picked = params.get("date") ?? "";
+  const selected = days.includes(picked) && picked <= today ? picked : today.startsWith(month) ? today : days.at(-1)!;
+  const date = view === "월 전체" ? "" : selected;
+  const filters = [type, category].filter(Boolean);
+
+  // 같은 월에서는 이미 받은 거래만 다시 걸러서 URL과 선택 상태를 맞춥니다.
+  function update(filters: Record<string, string>) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("month", month);
+    for (const [key, value] of Object.entries(filters)) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    window.history.replaceState(null, "", url);
+  }
+
+  function setView(next: string) {
+    update({ view: next === "월 전체" ? "month" : next === "달력" ? "calendar" : "", date: next === "월 전체" ? "" : selected });
+  }
+
   function setDate(next: string) {
-    const url = monthLink("/transactions", next ? next.slice(0, 7) : month);
-    router.replace(next ? url + "&date=" + next : url, { scroll: false });
+    if (next && !next.startsWith(month)) {
+      router.replace(monthLink("/transactions", next.slice(0, 7)) + "&date=" + next, { scroll: false });
+      return;
+    }
+    update({ date: next, view: !next ? "month" : view === "달력" ? "calendar" : "" });
   }
   const rows = transactions.filter(t =>
-    (t.title.includes(query.trim()) || t.memo.includes(query.trim())) && (!date || t.date === date) &&
+    (t.title.includes(query.trim()) || t.memo.includes(query.trim()) || t.category.includes(query.trim())) && (!date || t.date === date) &&
     (!category || category === t.category) &&
     (!type || (type === "수입") === (t.amount > 0))
   );
+  const cost = rows.reduce((sum, row) => row.amount < 0 ? sum - row.amount : sum, 0);
   function download() {
     setDownloadError(false);
     try {
@@ -46,26 +81,53 @@ export function TransactionBrowser({ transactions, today, month, date }: Props) 
     }
   }
   return <>
-    <div className="mb-5 grid grid-cols-2 gap-3 max-[380px]:[&>input]:col-span-2 max-[380px]:[&>div:first-of-type]:col-span-2 sm:gap-4 xl:grid-cols-4">
-      <Input aria-label="거래명 검색" placeholder="거래명·메모 검색" value={query} onChange={e=>setQuery(e.target.value)}/>
+    <div className="tabs mb-4" role="group" aria-label="내역 보기 방식">
+      {["일별", "달력", "월 전체"].map(label => <button key={label} aria-pressed={view === label}
+        onClick={() => setView(label)}>{label}</button>)}
+    </div>
+    {date && <DayStrip month={month} today={today} selected={selected} calendar={view === "달력"}
+      transactions={transactions} onSelect={setDate}/>}
+    <div className="mt-4 flex gap-2">
+      <div className="relative min-w-0 flex-1">
+        <Search size={18} aria-hidden className="pointer-events-none absolute left-3 top-3.5 text-muted-foreground"/>
+        <Input className="pl-10" type="search" aria-label="거래명·메모 검색" placeholder="거래명·메모 검색"
+          value={query} onChange={e => {
+            if (!picked && !query && e.target.value) setView("월 전체");
+            setQuery(e.target.value);
+          }}/>
+      </div>
+      <button type="button" aria-expanded={expanded} aria-controls="ledger-filters" onClick={() => setExpanded(!expanded)}
+        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border px-3 font-semibold hover:bg-hover aria-expanded:bg-accent aria-expanded:text-primary">
+        <SlidersHorizontal size={17} aria-hidden/>필터
+      </button>
+    </div>
+    <div id="ledger-filters" hidden={!expanded} className="mt-3 grid gap-3 sm:grid-cols-3">
       <DatePicker label="거래일" filter today={today} startDate={month === today.slice(0, 7) ? today : month + "-01"} value={date} onChange={setDate}/>
-      <Select label="거래 유형" hideLabel value={type} onChange={setType}
+      <Select label="거래 유형" hideLabel value={type} onChange={value => update({ type: value === "수입" ? "income" : value ? "expense" : "" })}
         options={[{ value: "", label: "전체 유형" }, { value: "수입", label: "수입" }, { value: "지출", label: "지출" }]}/>
-      <Select label="카테고리" hideLabel value={category} onChange={setCategory}
+      <Select label="카테고리" hideLabel value={category} onChange={value => update({ category: value })}
         options={[
           { value: "", label: "전체 카테고리" },
           ...Array.from(new Set(transactions.map(t => t.category)), value => ({ value, label: value })),
         ]}/>
     </div>
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b pb-3">
-      <span className="hint mr-auto">{rows.length}건</span>
-      <button className="text-link py-1 text-[13px]" onClick={()=>{setQuery(""); setDate(""); setType(""); setCategory("");}}>필터 초기화</button>
+    {!expanded && filters.length > 0 && <p className="mt-3 font-medium text-primary">{filters.join(" · ")}</p>}
+    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-b pb-2">
+      <span className="mr-auto font-semibold" role="status">{date ? Number(date.slice(-2)) + "일" : Number(month.slice(-2)) + "월"} · 거래 {rows.length}건</span>
+      {(query || filters.length > 0) && <button className="text-link py-1 text-sm" onClick={() => {
+        setQuery(""); update({ date: "", type: "", category: "", view: "month" });
+      }}>초기화</button>}
       <button type="button" disabled={!rows.length} onClick={download}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-semibold enabled:hover:bg-hover disabled:opacity-45">
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1 text-sm font-medium text-muted-foreground enabled:hover:bg-hover disabled:opacity-45">
         <Download size={16} aria-hidden/>CSV 저장
       </button>
     </div>
     {downloadError && <p role="alert" className="mt-3 text-expense">CSV 파일을 만들지 못했습니다. 다시 시도해 주세요.</p>}
-    <TransactionList rows={rows}/>
+    <div className="my-3 flex flex-wrap items-center justify-between gap-2">
+      <h2 className="break-all">지출 {won(cost)}</h2>
+    </div>
+    <TransactionList rows={rows} today={today} filtered={!!query || filters.length > 0}
+      empty={date && !query && !filters.length ? "이날은 아직 기록이 없어요." : undefined}/>
+    <TransactionTrigger target={{ month, date }} className="action mt-5 min-h-13 w-full md:w-auto"><Plus size={18}/>{date ? Number(date.slice(-2)) + "일 지출 기록" : "거래 기록"}</TransactionTrigger>
   </>;
 }

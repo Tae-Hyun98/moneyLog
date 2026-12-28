@@ -10,7 +10,7 @@ export function PlanResult({ plan }: { plan: MonthlyPlan }) {
     ["국민연금", pension], ["건강보험", health], ["장기요양보험", care],
     ["고용보험", employment], ["산재보험 (사업주 부담)", 0],
   ] as const;
-  return <Card className="min-w-0 space-y-5 rounded-2xl">
+  return <Card className="min-w-0 space-y-4 rounded-3xl border-0 bg-accent">
     <div aria-live="polite">
       <h2>예상 실수령액</h2>
       <p className="mt-2 break-all text-3xl font-bold tracking-tight">{salary ? won(net) : "급여 미입력"}</p>
@@ -18,7 +18,7 @@ export function PlanResult({ plan }: { plan: MonthlyPlan }) {
         {missing.join("·")} 미반영
       </p>}
     </div>
-    <dl className="space-y-3 border-y py-4">
+    {salary && <dl className="space-y-3 border-y border-foreground/10 py-4">
       <div className="flex flex-wrap justify-between gap-2">
         <dt>월 고정비</dt><dd className="font-semibold text-expense">{won(-fixed || 0)}</dd>
       </div>
@@ -28,8 +28,8 @@ export function PlanResult({ plan }: { plan: MonthlyPlan }) {
           {salary ? won(Math.abs(remaining)) : "—"}
         </dd>
       </div>
-    </dl>
-    <details>
+    </dl>}
+    {salary && <details>
       <summary className="cursor-pointer py-2 font-semibold">월 공제 내역 · {won(deductions)}</summary>
       <dl className="mt-3 space-y-2">
         {premiums.map(([name, amount]) => <div key={name} className="flex flex-wrap justify-between gap-1">
@@ -41,7 +41,7 @@ export function PlanResult({ plan }: { plan: MonthlyPlan }) {
           <dt>총 공제액</dt><dd className="text-expense">{won(-deductions || 0)}</dd>
         </div>
       </dl>
-    </details>
+    </details>}
     <details className="hint">
       <summary className="cursor-pointer">2026년 하반기 직장인 계산 기준</summary>
       <p className="mt-2 leading-relaxed">세전 월급에서 비과세액을 뺀 금액으로 국민연금 4.75%, 건강보험 3.595%, 고용보험 0.9%를 추정합니다. 장기요양보험은 건강보험료의 약 13.14%입니다.</p>

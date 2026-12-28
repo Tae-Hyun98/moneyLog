@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Plus, Pencil } from "lucide-react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { ChevronLeft, Plus, Pencil } from "lucide-react";
 import { savePlan } from "@/app/(dashboard)/plan/actions";
 import { AmountInput } from "@/components/ui/amount-input";
 import { Card } from "@/components/ui/card";
@@ -12,7 +14,7 @@ import { planError, planKey as demoKey, type MonthlyPlan } from "@/lib/monthly-p
 import { PlanResult } from "./result";
 
 const fields = [
-  ["gross", "세전 월급", "예) 3,000,000"],
+  ["gross", "세전 월급 (원)", "예) 3,000,000"],
   ["exempt", "비과세액 (월급에 포함)", "예) 식대 200,000"],
   ["income_tax", "소득세", "명세서 금액"],
   ["local_tax", "지방소득세", "명세서 금액"],
@@ -23,7 +25,7 @@ function amount(raw: string) {
   return /^(?:\d+|\d{1,3}(?:,\d{3})+)?$/.test(raw) ? Number(raw.replaceAll(",", "")) : NaN;
 }
 
-type Props = { demo: boolean; initial: MonthlyPlan; revision: string | null };
+type Props = { month: string; demo: boolean; initial: MonthlyPlan; revision: string | null };
 
 export function Planner(props: Props) {
   const [local, setLocal] = useState<{ plan: MonthlyPlan; raw: string | null } | "error">();
@@ -40,10 +42,12 @@ export function Planner(props: Props) {
   if (!props.demo) return <PlanForm {...props}/>;
   if (!local) return <p role="status">급여와 고정비를 불러오는 중입니다.</p>;
   if (local === "error") return <p role="alert">브라우저의 저장 데이터를 읽지 못했습니다. 기존 값은 변경하지 않았습니다.</p>;
-  return <PlanForm demo initial={local.plan} revision={local.raw}/>;
+  return <PlanForm month={props.month} demo initial={local.plan} revision={local.raw}/>;
 }
 
-function PlanForm({ initial, demo, revision }: Props) {
+function PlanForm({ initial, demo, revision, month }: Props) {
+  const query = useSearchParams();
+  const [salary, setSalary] = useState(query.get("section") === "salary");
   const [pay, setPay] = useState(initial);
   const [rows, setRows] = useState(() => initial.expenses);
   const [editing, setEditing] = useState<number | null>(null);
@@ -52,7 +56,7 @@ function PlanForm({ initial, demo, revision }: Props) {
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState("");
   const [problem, setProblem] = useState("");
-  const plan = { ...pay, expenses: rows.map(({ id, title, amount, day }) => ({ id, title: title.trim(), amount, day })) };
+  const plan = { ...pay, expenses: rows.map(({ id, title, amount, day, month }) => ({ id, title: title.trim(), amount, day, month })) };
   const error = planError(plan);
 
   function changed() {
@@ -76,7 +80,7 @@ function PlanForm({ initial, demo, revision }: Props) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending || error) return;
+    if (pending || error || !dirty) return;
     setProblem("");
     setNotice("");
     setPending(true);
@@ -106,16 +110,51 @@ function PlanForm({ initial, demo, revision }: Props) {
 
   return <>
     <div>
-      <h1>급여·고정비</h1>
-      <p className="hint mt-2">월급에서 공제액과 고정비를 뺀 금액을 미리 확인하세요. 월 예산과 거래 내역은 그대로 유지됩니다.</p>
+      <h1 className="flex items-center gap-2">
+        <Link className="icon -ml-2" href={salary ? "/manage" : "/scheduled"} aria-label="뒤로"><ChevronLeft/></Link>
+        지출 계획과 급여
+      </h1>
+      <p className="hint mt-2">여기서 저장한 계획은 거래로 등록되지 않습니다.</p>
     </div>
-    <form onSubmit={submit} onChange={changed} className="grid items-start gap-5 md:gap-6 lg:grid-cols-[1.35fr_1fr]">
-      <fieldset disabled={pending} className="min-w-0 space-y-5 md:space-y-6">
+    <div className="tabs lg:hidden" role="group" aria-label="계획 선택">
+      <button type="button" aria-pressed={!salary} onClick={() => setSalary(false)}>지출 일정</button>
+      <button type="button" aria-pressed={salary} onClick={() => setSalary(true)}>급여 계산</button>
+    </div>
+    <form onSubmit={submit} onChange={changed} className="grid items-start gap-5 md:gap-6 lg:grid-cols-2">
+      <fieldset disabled={pending} className={salary ? "hidden min-w-0 lg:block" : "min-w-0"}>
         <Card className="rounded-2xl">
-          <div className="flex items-center justify-between gap-2">
-            <h2>월 급여</h2><span className="hint">원 단위</span>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2>월 고정지출 <span className="ml-1 text-sm text-muted-foreground">{rows.length}건</span></h2>
+            <button type="button" disabled={rows.length >= 100} className="text-link gap-1 py-2 disabled:opacity-50"
+              onClick={() => setEditing(rows.length)}><Plus className="inline" size={16}/>일정 추가</button>
           </div>
-          <p className="hint mt-2">보험료는 자동 계산합니다. 고정비만 관리할 때는 월급을 비워 두세요.</p>
+          {rows.length ? <>
+            <p className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-background p-4">
+              이번 달 합계 <strong className="break-all text-xl">{won(rows.filter(row => !row.month || row.month === month).reduce((sum, row) => sum - row.amount, 0))}</strong>
+            </p>
+            <ul className="mt-2 divide-y">
+              {rows.map((row, index) => <li key={row.id}>
+                <button type="button" className="flex w-full items-center gap-3 rounded-lg py-4 text-left hover:bg-hover"
+                  aria-label={row.title + " 수정, " + won(-row.amount) + (row.day ? ", " + (row.month ?? "매월") + " " + row.day + "일" : ", 일자 미정")}
+                  onClick={() => setEditing(index)}>
+                  <span className="min-w-0 flex-1 break-all font-semibold">{row.title}
+                    <span className="hint mt-1 block font-normal">{row.month ? row.month + " 한 번만 · " : "매월 "}{row.day ? row.day + "일" : "일자 미정"}</span>
+                  </span>
+                  <span className="max-w-[50%] break-all text-right font-semibold">{won(-row.amount)}</span>
+                  <Pencil aria-hidden size={16} className="shrink-0 text-muted-foreground"/>
+                </button>
+              </li>)}
+            </ul>
+          </> : <p className="hint mt-4 rounded-xl bg-background p-5 leading-relaxed">정기 결제나 이번 달에 한 번만 나갈 돈을 추가하세요.</p>}
+        </Card>
+      </fieldset>
+      <fieldset id="salary" disabled={pending} className={"min-w-0 space-y-5 md:space-y-6 " + (salary ? "" : "hidden lg:block")}>
+        {!error && <PlanResult plan={plan}/>}
+        <Card>
+          <div className="flex items-center justify-between gap-2">
+            <h2>월 급여</h2><span className="hint">선택 입력</span>
+          </div>
+          <p className="hint mt-2">월급을 입력하면 보험료를 자동으로 계산해요.</p>
           <div className="mt-5 grid gap-x-4 gap-y-5 sm:grid-cols-2">
             {fields.slice(0, 2).map(renderField)}
           </div>
@@ -125,42 +164,15 @@ function PlanForm({ initial, demo, revision }: Props) {
             <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">{fields.slice(2).map(renderField)}</div>
           </details>
         </Card>
-        <Card className="rounded-2xl">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2>월 고정비 <span className="ml-1 text-sm text-muted-foreground">{rows.length}건</span></h2>
-            <button type="button" disabled={rows.length >= 100} className="text-link gap-1 py-2 disabled:opacity-50"
-              onClick={() => setEditing(rows.length)}><Plus className="inline" size={16}/>항목 추가</button>
-          </div>
-          {rows.length ? <>
-            <p className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-background p-4">
-              매월 합계 <strong className="break-all text-xl">{won(rows.reduce((sum, row) => sum - row.amount, 0))}</strong>
-            </p>
-            <ul className="mt-2 divide-y">
-              {rows.map((row, index) => <li key={row.id}>
-                <button type="button" className="flex w-full items-center gap-3 rounded-lg py-4 text-left hover:bg-hover"
-                  aria-label={row.title + " 수정, " + won(-row.amount) + (row.day ? ", 매월 " + row.day + "일" : ", 일자 미정")}
-                  onClick={() => setEditing(index)}>
-                  <span className="min-w-0 flex-1 break-all font-semibold">{row.title}
-                    <span className="hint mt-1 block font-normal">{row.day ? "매월 " + row.day + "일" : "일자 미정"}</span>
-                  </span>
-                  <span className="max-w-[50%] break-all text-right font-semibold">{won(-row.amount)}</span>
-                  <Pencil aria-hidden size={16} className="shrink-0 text-muted-foreground"/>
-                </button>
-              </li>)}
-            </ul>
-          </> : <p className="hint mt-4 rounded-xl bg-background p-5 leading-relaxed">통신비, OTT 구독료, 월세처럼 매달 나가는 비용을 추가하면 결제일과 합계를 확인할 수 있어요.</p>}
-        </Card>
       </fieldset>
-      <div className="min-w-0 lg:sticky lg:top-6 lg:self-start">
-        {error ? <Card role="alert" className="text-expense">{error}</Card> : <PlanResult plan={plan}/>}
-      </div>
-      <div className={`flex flex-col-reverse items-center gap-2 rounded-xl border bg-card p-4 sm:flex-row-reverse sm:justify-between lg:col-span-2 ${dirty && !error ? "sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] z-10 shadow-md md:bottom-4 [@media(max-height:480px)]:static" : ""}`}>
-        <button disabled={pending || !!error} className="action w-full sm:w-auto">{pending ? "저장 중…" : "급여·고정비 저장"}</button>
+      {error && <Card role="alert" className="text-expense lg:col-span-2">{error}</Card>}
+      {(dirty || notice || problem) && <div className={`flex flex-col-reverse items-center gap-2 rounded-xl border bg-card p-4 sm:flex-row-reverse sm:justify-between lg:col-span-2 ${dirty && !error ? "sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] z-10 shadow-md md:bottom-4 [@media(max-height:480px)]:static" : ""}`}>
+        {dirty && <button disabled={pending || !!error} className="action w-full sm:w-auto">{pending ? "저장 중…" : "변경 사항 저장"}</button>}
         {problem ? <p role="alert" className="text-expense">{problem}</p> :
-          <p className="hint text-center" role="status">{notice || (dirty ? "저장하지 않은 변경 사항이 있습니다." : demo ? "데모는 이 브라우저에만 저장됩니다." : "로그인한 계정에 저장됩니다.")}</p>}
-      </div>
+          <p className="hint text-center" role="status">{notice || "변경 사항을 저장해 주세요."}</p>}
+      </div>}
     </form>
-    {editing !== null && <ExpenseDialog item={rows[editing]} onClose={() => setEditing(null)}
+    {editing !== null && <ExpenseDialog month={month} item={rows[editing]} onClose={() => setEditing(null)}
       onApply={item => {
         changed();
         if (!item) setRows(rows.filter((_, index) => index !== editing));

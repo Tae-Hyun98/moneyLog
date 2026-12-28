@@ -3,7 +3,7 @@
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
-import { Select } from "@/components/ui/select";
+
 
 export function ThemeButton() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -21,10 +21,9 @@ export function ThemeSelect() {
   const { theme, setTheme } = useTheme();
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
-  return <Select label="화면 모드" disabled={!ready} value={ready ? theme : "system"} onChange={setTheme}
-    options={[
-      { value: "system", label: "기기 설정 따르기" },
-      { value: "light", label: "라이트 모드" },
-      { value: "dark", label: "다크 모드" },
-    ]}/>;
+  return <div className="tabs" role="group" aria-label="화면 모드">
+    {([["system","기기 설정"],["light","라이트"],["dark","다크"]] as const).map(([value,label])=>
+      <button type="button" key={value} disabled={!ready} aria-pressed={(ready ? theme : "system") === value}
+        onClick={()=>setTheme(value)}>{label}</button>)}
+  </div>;
 }

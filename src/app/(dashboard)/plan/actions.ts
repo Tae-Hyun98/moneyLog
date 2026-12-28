@@ -17,7 +17,7 @@ export async function savePlan(plan: MonthlyPlan, previous: string | null) {
   if (expenses.some(item => !item.id)) return { error: "새로고침 후 다시 저장해 주세요." };
   const revision = crypto.randomUUID();
   const fields = { gross, exempt, income_tax, local_tax, other, revision,
-    expenses: expenses.map(({ id, title, amount, day }) => ({ id, title: title.trim(), amount, day })) };
+    expenses: expenses.map(({ id, title, amount, day, month }) => ({ id, title: title.trim(), amount, day, month })) };
   const table = client.from("monthly_plans");
   const query = previous
     ? table.update(fields).eq("user_id", user.id).eq("revision", previous)

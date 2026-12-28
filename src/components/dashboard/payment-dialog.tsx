@@ -69,7 +69,7 @@ export function PaymentDialog({ today, bill, save }: PaymentProps) {
       }}
       className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border bg-card p-5 text-foreground backdrop:bg-black/50 sm:p-6">
       <div className="mb-4 flex items-center justify-between gap-2">
-        <h2 id={titleId} className="text-xl">{payment ? "결제 완료 되돌리기" : "고정비 결제 확인"}</h2>
+        <h2 id={titleId} className="text-xl">{payment ? "결제 완료 되돌리기" : "결제 금액과 날짜 확인"}</h2>
         <button className="icon -mr-2" aria-label="결제 확인 닫기" disabled={pending} onClick={() => dialog.current?.close()}>
           <X size={20}/>
         </button>
@@ -79,13 +79,13 @@ export function PaymentDialog({ today, bill, save }: PaymentProps) {
           <p className="break-all rounded-xl bg-background p-4 font-semibold">{bill.title}</p>
           {payment ? <>
             <p className="font-semibold">{payment.date} · {won(-payment.amount)}</p>
-            <p className="leading-relaxed">이 지출 한 건을 거래 내역에서 삭제하고 고정비를 결제 대기로 되돌립니다. 실제 은행이나 카드 결제는 취소되지 않습니다.</p>
+            <p className="leading-relaxed">이 지출 한 건을 거래 내역에서 삭제하고 일정을 결제 대기로 되돌립니다. 실제 은행이나 카드 결제는 취소되지 않습니다.</p>
           </> : <>
             <label className="grid gap-2">결제 금액 (원)
               <AmountInput name="amount" required defaultValue={(-bill.amount).toLocaleString("ko-KR")}/>
             </label>
             <DatePicker label="결제일" today={today} currentMonthOnly value={date} onChange={setDate}/>
-            <p className="hint">이번 달 거래 내역에 기타 지출로 등록합니다. 다음 달 고정비는 변경되지 않습니다.</p>
+            <p className="hint">이번 달 거래 내역에 기타 지출로 등록합니다. 예정 금액은 변경되지 않습니다.</p>
           </>}
           {error && <p role="alert" className="text-sm text-expense">{error}</p>}
           <div className="flex justify-end gap-3">

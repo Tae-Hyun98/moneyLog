@@ -1,12 +1,16 @@
 "use client";
 
+import { CalendarClock, ChevronRight } from "lucide-react";
+import { won } from "@/lib/money";
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { CloseTransaction } from "./trigger";
+import { useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { changeTransaction } from "@/app/(dashboard)/transactions/actions";
 import { Dashboard } from "@/components/dashboard/dashboard";
 import { expenseError, planKey, type FixedExpense } from "@/lib/monthly-plan";
-import { Trend } from "@/components/statistics/trend";
-import { Breakdown } from "@/components/statistics/breakdown";
+import { Schedule } from "@/components/dashboard/outlook";
+import { dashboardMetrics } from "@/lib/dashboard";
+import { Statistics } from "@/components/statistics/statistics";
 import { Card } from "@/components/ui/card";
 import { demoKey, isSample, readDemo, upgradeDemoPayments, type Demo } from "@/lib/demo";
 import { summarize } from "@/lib/ledger";
@@ -14,7 +18,7 @@ import type { Transaction } from "@/types/transaction";
 import { TransactionBrowser } from "./browser";
 import { Editor } from "./editor";
 
-export type Screen = "dashboard" | "statistics" | "list" | "edit" | "new";
+export type Screen = "dashboard" | "statistics" | "list" | "edit" | "new" | "scheduled" | "manage";
 type Props = { view: Screen; today: string; month: string; date: string; rows: Transaction[] | null; id?: string; expenses: FixedExpense[] | null };
 
 function subscribe(refresh: () => void) {
@@ -39,6 +43,7 @@ export function LedgerView(props: Props) {
 }
 
 function DemoLedger(props: Props) {
+  const close = useContext(CloseTransaction);
   const [ready, setReady] = useState(false);
   useEffect(() => {
     try {
@@ -48,7 +53,7 @@ function DemoLedger(props: Props) {
     setReady(true);
   }, []);
   const raw = useSyncExternalStore<string | null | false | undefined>(subscribe, snapshot, () => undefined);
-  const plan = useSyncExternalStore(subscribe, () => props.view === "dashboard" ? snapshot(planKey) : null, () => null);
+  const plan = useSyncExternalStore(subscribe, () => snapshot(planKey), () => null);
   const [error, setError] = useState("");
   if (!ready || raw === undefined) return <p role="status">거래를 불러오는 중입니다.</p>;
   let demo: Demo;
@@ -56,7 +61,8 @@ function DemoLedger(props: Props) {
     if (raw === false) throw new Error();
     demo = readDemo(raw, props.today);
   } catch {
-    return <Card role="alert">브라우저의 거래 내역을 읽을 수 없습니다. 저장소 접근 권한을 확인해 주세요. 기존 데이터는 변경되지 않았습니다.</Card>;
+    return <Card role="alert">브라우저의 거래 내역을 읽을 수 없습니다. 저장소 접근 권한을 확인해 주세요. 기존 데이터는 변경되지 않았습니다.
+      {close && <button type="button" className="text-link" onClick={close}>닫기</button>}</Card>;
   }
 
   function write(next: Demo) {
@@ -96,7 +102,8 @@ function DemoLedger(props: Props) {
     if (plan !== false && !expenseError(items)) expenses = items;
   } catch { /* 고정비를 읽지 못해도 거래 내역은 표시합니다. */ }
   return <>
-    {props.view !== "edit" && props.view !== "new" && (
+    <Content {...props} expenses={expenses} entries={entries} save={save}/>
+    {props.view !== "manage" && props.view !== "edit" && props.view !== "new" && (
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span>데모 거래는 이 브라우저에만 저장됩니다.</span>
         <label className="flex cursor-pointer items-center">
@@ -107,31 +114,34 @@ function DemoLedger(props: Props) {
         {error && <p role="alert" className="text-expense">{error}</p>}
       </div>
     )}
-    <Content {...props} expenses={expenses} entries={entries} save={save}/>
   </>;
 }
 
 function Content({ view, today, month, date, entries, id, save, rows, expenses }: Props & {
   entries: Transaction[]; save: typeof changeTransaction;
 }) {
-  if (view === "list") return <Card><TransactionBrowser transactions={entries.filter(row => row.date.startsWith(month))}
-    today={today} month={month} date={date}/></Card>;
+  const close = useContext(CloseTransaction);
+  if (view === "manage") return <Link className="menu-row" href="/scheduled">
+    <span className="bg-violet-500/10 text-violet-600 dark:text-violet-300"><CalendarClock/></span>
+    <div className="min-w-0 flex-1">월 고정지출<p className="hint text-xs font-normal">고정비와 한 번만 쓸 돈</p></div>
+    <span className="hint flex max-w-[45%] items-center gap-1 break-all">{expenses ? won(dashboardMetrics(entries, expenses, today, null).reserved) : "일정 보기"}<ChevronRight className="shrink-0"/></span>
+  </Link>;
+  if (view === "scheduled") return expenses
+    ? <Schedule metrics={dashboardMetrics(entries, expenses, today, null)} expense={summarize(entries, today).expense} today={today} save={save}/>
+    : <p role="alert">일정을 불러오지 못했습니다. 다시 시도해 주세요.</p>;
+  if (view === "list") return <div className="surface"><TransactionBrowser transactions={entries.filter(row => row.date.startsWith(month))}
+    today={today} month={month}/></div>;
   if (view === "new" || view === "edit") {
     const item = entries.find(row => row.id === id);
     if (view === "edit" && !item) {
-      return <Card>거래를 찾을 수 없습니다. <Link className="text-link" href="/transactions">목록으로</Link></Card>;
+      return <Card>거래를 찾을 수 없습니다. {close ? <button className="text-link" onClick={close}>닫기</button> : <Link className="text-link" href="/transactions">목록으로</Link>}</Card>;
     }
-    return <Editor key={id ?? "new"} today={today} month={item?.date.slice(0, 7) ?? month} item={item} demo={rows === null} save={save}/>;
+    return <Editor entries={entries} expenses={expenses} initialDate={date} key={id ?? "new"} today={today} month={item?.date.slice(0, 7) ?? month} item={item} demo={rows === null} save={save}/>;
   }
 
   const totals = summarize(entries, month);
-  const charts = (
-    <section className="grid gap-5 md:gap-6 lg:grid-cols-[1.55fr_1fr]">
-      <Trend today={today} months={totals.months}/>
-      <Breakdown expense={totals.expense} breakdown={totals.breakdown}/>
-    </section>
-  );
-  return view === "dashboard"
-    ? <Dashboard save={save} today={today} rows={entries} expenses={expenses} totals={totals}>{charts}</Dashboard>
-    : charts;
+  if (view === "dashboard") {
+    return <Dashboard save={save} today={today} rows={entries} expenses={expenses} totals={totals}/>;
+  }
+  return <Statistics totals={totals} today={today}/>;
 }
