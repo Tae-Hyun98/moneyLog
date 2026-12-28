@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { dashboardMetrics } from "../src/lib/dashboard.ts";
+import { dashboardMetrics, dailyWallet } from "../src/lib/dashboard.ts";
 
 const bill = { title: "통신비", amount: -100000, day: 31 };
 const spend = (date, amount, title = "식비") => ({ date, amount, title });
@@ -96,4 +96,26 @@ test("일회성 지출은 지정한 월에만 빼두고 반복 지출은 해가 
   const jan = dashboardMetrics([], plans, "2027-01-01", 200000);
   assert.equal(jan.reserved, 100000);
   assert.equal(jan.bills.length, 1);
+});
+
+test("오늘 지출은 자동 한도를 바꾸지 않고 남은 금액만 줄인다", () => {
+  const today = "2026-12-28";
+  const rows = [spend(today, -12000)];
+  const metrics = dashboardMetrics(rows, [bill], today, 300000);
+  assert.deepEqual(dailyWallet(metrics, null), { automatic: 50000, cap: 50000, left: 38000 });
+  const paid = dashboardMetrics([...rows, spend(today, -100000, "통신비")], [bill], today, 300000);
+  assert.deepEqual(dailyWallet(paid, null), dailyWallet(metrics, null));
+  assert.equal(dailyWallet(metrics, 30000).left, 18000);
+  assert.equal(dailyWallet(metrics, 60000).left, 38000);
+  assert.equal(dailyWallet(metrics, 10000).left, -2000);
+});
+
+test("월 예산 미설정, 연말, 초과 지출을 구분한다", () => {
+  const rows = [spend("2026-12-31", -5000)];
+  const calculate = (budget, limit = null) => dailyWallet(dashboardMetrics(rows, [], "2026-12-31", budget), limit).left;
+  assert.equal(calculate(null), null);
+  assert.equal(calculate(null, 30000), 25000);
+  assert.equal(calculate(3000), -2000);
+  assert.equal(calculate(10000), 5000);
+  assert.equal(dailyWallet(dashboardMetrics(rows, [], "2027-01-01", 310000), null).left, 10000);
 });

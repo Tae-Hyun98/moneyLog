@@ -8,31 +8,20 @@ import type { DashboardMetrics } from "@/lib/dashboard";
 import { usageLabel, won } from "@/lib/money";
 
 export function Outlook({ metrics, budget }: { metrics: DashboardMetrics; budget: number | null }) {
-  const { daily, remainingDays, available, forecast, reserved, currentSpend, previousSpend, cutoff } = metrics;
+  const { daily, remainingDays, available, forecast, currentSpend, previousSpend, cutoff } = metrics;
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const delta = currentSpend - previousSpend;
   const excess = budget === null ? null : forecast - budget;
-  return <div className={daily === null ? "" : "@container rounded-xl bg-accent/60 px-4 py-3"}>
-    <div className="flex flex-wrap items-center justify-between gap-x-3">
-      {daily !== null && <div>
-        <h2 className="text-[15px] font-semibold">월 예산 기준 하루 권장액</h2>
-        <p className="mt-1 break-all text-[min(8cqi,24px)] font-bold tracking-tight text-primary">{won(daily)}</p>
-      </div>}
-      <button type="button" className="text-link inline-flex min-h-11 items-center gap-1.5 text-sm"
-        aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
-        <CircleHelp size={16} aria-hidden/>{daily === null ? "월말 예상 지출 보기" : "계산 방법"}
-      </button>
-    </div>
-    {daily !== null && <p className="hint mt-1 wrap-anywhere">
-      오늘부터 {remainingDays}일{available !== null && available < 0
-        ? <span className="font-medium text-expense"> · {reserved ? "고정비 포함 " : ""}{won(-available)} 부족</span>
-        : reserved > 0 ? ` · 고정비 ${won(reserved)} 제외` : ""}
-    </p>}
+  return <div>
+    <button type="button" className="text-link inline-flex min-h-11 items-center gap-1.5 text-sm"
+      aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+      <CircleHelp size={16}/>월말 예상 지출과 지난달 비교
+    </button>
     <dialog ref={dialog} aria-labelledby={titleId}
       className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border bg-card p-5 text-foreground shadow-xl backdrop:bg-black/50 sm:p-6">
       <div className="flex items-center justify-between gap-2">
-        <h2 id={titleId} className="text-xl">{daily === null ? "월말 예상 지출" : "하루 권장액 계산 방법"}</h2>
+        <h2 id={titleId} className="text-xl">월말 예상 지출과 지난달 비교</h2>
         <button type="button" className="icon -mr-2 shrink-0" aria-label="계산 방법 닫기" onClick={() => dialog.current?.close()}>
           <X size={20}/>
         </button>
@@ -40,8 +29,8 @@ export function Outlook({ metrics, budget }: { metrics: DashboardMetrics; budget
       {daily !== null && <div className="mt-4 rounded-xl bg-background p-4">
         <p className="hint leading-relaxed">월 예산에서 등록한 지출과 미등록 고정비를 뺀 금액을 오늘부터 말일까지 남은 일수로 나눕니다.</p>
         <p className="mt-2 break-words font-semibold text-primary">{daily === null || available === null ? "월 예산을 설정해 주세요" :
-          available < 0 ? `${won(-available)} 부족 · 하루 권장액 0원` :
-          `${won(available)} ÷ ${remainingDays}일 = 하루 ${won(daily)}`}</p>
+          available < 0 ? `${won(-available)} 부족 · 남은 일평균 0원` :
+          `${won(available)} ÷ ${remainingDays}일 = 일평균 ${won(daily)}`}</p>
       </div>}
       <dl className="my-5 grid gap-4">
         <div>
@@ -82,7 +71,7 @@ export function Schedule({ metrics, today, save, expense }: { metrics: Dashboard
           {remaining < 0 ? "예정 지출 포함 부족액" : "빼고 남은 월 생활비"}
           <strong className={remaining < 0 ? "break-all text-expense" : "break-all text-primary"}>{won(Math.abs(remaining))}</strong>
         </p>
-        : <Link href="/manage" className="text-link">월 예산 정하기</Link>}
+        : <Link href="/settings" className="text-link">월 예산 정하기</Link>}
     </section>
     <section className="surface">
     <div className="flex flex-wrap items-center justify-between gap-2">

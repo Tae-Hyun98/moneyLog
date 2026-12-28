@@ -5,7 +5,8 @@ import { usePreferences } from "@/components/layout/preferences";
 import { Select } from "@/components/ui/select";
 import { categories, validEntry } from "@/lib/ledger";
 import { won } from "@/lib/money";
-import { dashboardMetrics } from "@/lib/dashboard";
+import { useBudget } from "@/components/budget/use-budget";
+import { dailyWallet, dashboardMetrics } from "@/lib/dashboard";
 import type { FixedExpense } from "@/lib/monthly-plan";
 import type { Transaction } from "@/types/transaction";
 import { CategoryIcon } from "./category-icon";
@@ -49,8 +50,11 @@ export function EntryForm({ item, today, initialDate, entries, expenses, favorit
   const frequent = useMemo(() => frequentEntries(entries), [entries]);
   const amount = Number(digits) * (income ? 1 : -1);
   const entry = { title: title.trim() || category, amount, date, category, memo: memo.trim(), fixed_expense_id: item?.fixed_expense_id };
-  const preview = daily && expenses && !income && date === today && !item?.fixed_expense_id
-    ? daily - dashboardMetrics([{ ...entry, id: item?.id ?? "preview" }, ...entries.filter(row => row.id !== item?.id)], expenses, today, null).todaySpent : null;
+  const base = useBudget("default");
+  const monthly = useBudget(today.slice(0, 7));
+  const budget = monthly.amount ?? base.amount ?? null;
+  const preview = base.status !== "error" && expenses && !income && date === today && !item?.fixed_expense_id
+    ? dailyWallet(dashboardMetrics([{ ...entry, id: item?.id ?? "preview" }, ...entries.filter(row => row.id !== item?.id)], expenses, today, budget), daily).left : null;
 
   function update(raw: string) {
     const next = raw.replaceAll(",", "").replace(/^0+/, "");
@@ -83,7 +87,7 @@ export function EntryForm({ item, today, initialDate, entries, expenses, favorit
             원
           </label>
           <p aria-live="polite" className={"mt-2 text-sm font-medium " + (preview !== null && preview < 0 ? "text-expense" : "text-primary")}>
-            {preview === null ? income ? "수입은 하루 예산에 더해지지 않아요" : "월 지출에 반영돼요" :
+            {preview === null ? income ? "수입은 월 예산에 더해지지 않아요" : "월 지출에 반영돼요" :
               (amount ? "기록하면 오늘 " : "오늘 ") + won(Math.abs(preview)) + (preview < 0 ? " 초과해요" : " 남아요")}
           </p>
         </div>
@@ -94,12 +98,12 @@ export function EntryForm({ item, today, initialDate, entries, expenses, favorit
             <CategoryIcon name={name}/>{name}
           </button>)}
         </div>
-        <div className="grid grid-cols-2 items-center gap-2">
+        <div className="grid grid-cols-2 items-center gap-3">
           <DatePicker label="거래일" hideLabel today={today} value={date} onChange={setDate}/>
           <button type="button" className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-hover px-3 text-sm hover:bg-accent"
             onClick={() => notes.current?.showModal()}><Pencil size={16} className="shrink-0"/><span className="truncate">{title || memo || "이름 · 메모"}</span></button>
         </div>
-        <div className="grid touch-manipulation grid-cols-3 gap-1.5" role="group" aria-label="숫자 키패드">
+        <div className="grid touch-manipulation grid-cols-3 gap-2" role="group" aria-label="숫자 키패드">
           {["1","2","3","4","5","6","7","8","9","00","0","지우기"].map(n =>
             <button type="button" key={n} aria-label={n} onClick={() => update(n === "지우기" ? digits.slice(0, -1) : digits + n)}
               className="grid h-[clamp(44px,6.4dvh,58px)] place-items-center rounded-xl bg-hover text-[22px] font-semibold hover:bg-accent active:bg-primary/20">

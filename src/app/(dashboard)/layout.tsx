@@ -25,7 +25,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
       <Suspense><Navigation/></Suspense>
     </aside>
     <div className="md:ml-56">
-      <header className="app-head flex h-16 items-center justify-between bg-card px-4 min-[370px]:px-6 sm:px-8 md:border-b">
+      <header className="app-head flex h-16 items-center justify-between bg-card md:border-b md:px-8 xl:px-12">
         <div className="md:hidden"><Brand/></div>
         <span className="hidden font-medium text-muted-foreground md:block">내 가계부</span>
         <div className="flex items-center gap-1">
@@ -34,7 +34,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
           {user ? <Logout/> : <Link href="/login" className="icon" aria-label="로그인"><LogIn size={18}/></Link>}
         </div>
       </header>
-      <main className="app-content mx-auto flex max-w-[1200px] flex-col gap-5 px-4 pt-1 min-[370px]:px-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:gap-6 md:pt-7 sm:px-8 xl:px-12 xl:pt-10 md:pb-12">
+      <main className="app-content mx-auto flex max-w-[1200px] flex-col gap-6 pt-2 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:px-8 md:pt-8 md:pb-12 xl:px-12 xl:pt-10">
         <InstallProvider>{children}</InstallProvider>
       </main>
     </div>

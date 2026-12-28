@@ -1,11 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { rememberKey, sessionOptions } from "@/lib/supabase/session-cookies";
 import { authConfig } from "@/lib/supabase/config";
 
 export async function proxy(request: NextRequest) {
   const config = authConfig();
   if (!config) return NextResponse.next();
 
+  const expiry = Number(request.cookies.get(rememberKey)?.value);
   let response = NextResponse.next({ request });
   const client = createServerClient(config.url, config.key, {
     cookieOptions: { httpOnly: true, sameSite: "lax" },
@@ -14,7 +16,7 @@ export async function proxy(request: NextRequest) {
       setAll(items, headers) {
         for (const { name, value } of items) request.cookies.set(name, value);
         response = NextResponse.next({ request });
-        for (const { name, value, options } of items) response.cookies.set(name, value, options);
+        for (const { name, value, options } of items) response.cookies.set(name, value, sessionOptions(options, expiry, name.includes('-code-verifier')));
         for (const [name, value] of Object.entries(headers)) response.headers.set(name, value);
       },
     },

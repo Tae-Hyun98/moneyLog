@@ -111,10 +111,10 @@ function PlanForm({ initial, demo, revision, month }: Props) {
   return <>
     <div>
       <h1 className="flex items-center gap-2">
-        <Link className="icon -ml-2" href={salary ? "/manage" : "/scheduled"} aria-label="뒤로"><ChevronLeft/></Link>
-        지출 계획과 급여
+        <Link className="icon -ml-2" href={salary ? "/settings" : "/scheduled"} aria-label="뒤로"><ChevronLeft/></Link>
+        <span className="lg:hidden">{salary ? "급여 계산" : "월 고정지출"}</span><span className="hidden lg:inline">지출 계획과 급여</span>
       </h1>
-      <p className="hint mt-2">여기서 저장한 계획은 거래로 등록되지 않습니다.</p>
+      <p className="hint mt-2">{salary ? "실수령액을 미리 계산해요. 수입은 따로 기록해 주세요." : "일정을 저장한 뒤 결제 완료를 누르면 지출로 기록돼요."}</p>
     </div>
     <div className="tabs lg:hidden" role="group" aria-label="계획 선택">
       <button type="button" aria-pressed={!salary} onClick={() => setSalary(false)}>지출 일정</button>

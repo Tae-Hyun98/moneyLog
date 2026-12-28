@@ -16,14 +16,15 @@ const paymentDays = [
 type Props = {
   month: string;
   item?: FixedExpense;
+  suggestion?: string;
   onClose: () => void;
   onApply: (item: FixedExpense | null) => void;
 };
 
-export function ExpenseDialog({ item, month, onClose, onApply }: Props) {
+export function ExpenseDialog({ item, suggestion, month, onClose, onApply }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const price = useRef<HTMLInputElement>(null);
-  const [title, setTitle] = useState(item?.title ?? "");
+  const [title, setTitle] = useState(item?.title ?? suggestion ?? "");
   const [day, setDay] = useState(String(item?.day ?? ""));
   const [once, setOnce] = useState(!!item?.month);
   const [error, setError] = useState("");

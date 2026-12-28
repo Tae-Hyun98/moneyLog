@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="--wn-azure:#569bff;--wn-blue:#1855d5;--wn-cream:#ffed9d;--wn-gold:#ffbd35;--wn-amber:#ce7613;--wn-pale:#eaf2ff;--wn-deep:#163f98;--wn-white:#fff;--glow:#dceaff;--wn-money:#66ccac;--wn-note:#baf7de;--wn-sky:#9eeaff" viewBox="0 0 330 192" aria-hidden="true">
+    <defs>
+      <linearGradient id="wonsnap-next-surface" x1="0" y1="0" x2=".75" y2="1">
+        <stop stop-color="var(--wn-azure)"/><stop offset="1" stop-color="var(--wn-blue)"/>
+      </linearGradient>
+      <linearGradient id="wonsnap-next-metal" x1="0" x2=".45" y1="0" y2="1">
+        <stop stop-color="var(--wn-cream)"/><stop offset="1" stop-color="var(--wn-gold)"/>
+      </linearGradient>
+      <g id="wonsnap-next-token">
+        <circle cx="1" cy="3" r="19" fill="var(--wn-amber)"/>
+        <circle r="19" fill="url(#wonsnap-next-metal)"/>
+        <circle r="15" stroke="var(--wn-cream)" stroke-width="1.5" fill="none"/>
+        <path d="M-10-6l6 13L0-5 5 7 10-6M-11 0H11" stroke="var(--wn-amber)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </defs>
+    <ellipse cx="166" cy="102" rx="127" ry="77" fill="var(--wn-pale)" transform="rotate(-10 166 102)"/>
+    <ellipse cx="163" cy="164" rx="105" ry="8" fill="var(--wn-deep)" opacity=".11"/>
+    <g transform="rotate(-12 123 87)">
+      <rect x="61" y="30" width="126" height="116" rx="19" fill="var(--wn-azure)"/>
+      <rect x="61" y="25" width="126" height="116" rx="19" fill="var(--wn-white)" stroke="var(--glow)" stroke-width="2"/>
+      <path d="M61 63V43Q61 25 80 25H168Q187 25 187 43V63Z" fill="url(#wonsnap-next-surface)"/>
+      <path d="M92 20V39M155 20V39" fill="none" stroke="var(--wn-deep)" stroke-width="10" stroke-linecap="round"/>
+      <path d="M91 19V36M154 19V36" fill="none" stroke="var(--wn-azure)" stroke-width="5" stroke-linecap="round"/>
+      <g stroke="var(--wn-deep)" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M82 88Q85 77 98 80Q110 83 105 94L82 117H108"/>
+        <path d="M121 88Q124 77 137 80Q149 83 144 94L121 117H147"/>
+      </g>
+    </g>
+    <g transform="rotate(9 207 124)">
+      <rect x="131" y="78" width="119" height="84" rx="17" fill="var(--wn-deep)"/>
+      <g transform="rotate(-18 199 94)">
+        <rect x="151" y="57" width="98" height="55" rx="7" fill="var(--wn-money)"/>
+        <rect x="158" y="64" width="84" height="41" rx="4" stroke="var(--wn-note)" stroke-width="2" fill="none"/>
+        <circle cx="199" cy="84" r="13" fill="var(--wn-note)"/>
+      </g>
+      <rect x="156" y="73" width="91" height="44" rx="5" transform="rotate(-5 204 93)" fill="var(--wn-note)"/>
+      <path d="M131 91Q134 98 147 98H249Q263 98 263 113V153Q263 170 245 170H151Q131 170 131 151Z" fill="var(--wn-deep)"/>
+      <path d="M131 87Q134 94 147 94H249Q263 94 263 109V148Q263 165 245 165H151Q131 165 131 146Z" fill="url(#wonsnap-next-surface)"/>
+      <path d="M148 105H246" stroke="var(--wn-sky)" opacity=".6" stroke-width="2" stroke-dasharray="4 5"/>
+      <rect x="223" y="114" width="45" height="29" rx="11" fill="var(--wn-deep)"/>
+      <circle cx="236" cy="128" r="5" fill="var(--wn-cream)"/>
+    </g>
+    <use href="#wonsnap-next-token" transform="translate(241 38) rotate(14) scale(1.14)"/>
+    <use href="#wonsnap-next-token" transform="translate(84 151) rotate(-14) scale(.91)"/>
+    <path d="M35 65Q37 77 49 79Q37 81 35 93Q33 81 21 79Q33 77 35 65M285 94Q287 103 296 105Q287 107 285 116Q283 107 274 105Q283 103 285 94" fill="var(--wn-azure)"/>
+    <path d="M193 9L196 17 204 20 196 23 193 31 190 23 182 20 190 17Z" fill="var(--wn-gold)"/>
+    <circle cx="45" cy="130" r="4" fill="var(--wn-money)"/><circle cx="275" cy="53" r="4" fill="var(--wn-sky)"/>
+  </svg>

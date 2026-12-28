@@ -141,7 +141,7 @@ function Content({ view, today, month, date, entries, id, save, rows, expenses }
 
   const totals = summarize(entries, month);
   if (view === "dashboard") {
-    return <Dashboard save={save} today={today} rows={entries} expenses={expenses} totals={totals}/>;
+    return <Dashboard demo={rows === null} today={today} rows={entries} expenses={expenses} totals={totals}/>;
   }
   return <Statistics totals={totals} today={today}/>;
 }

@@ -11,7 +11,7 @@ const links = [
   ["/transactions", "내역", ReceiptText],
   ["/transactions/new", "빠른 기록", Plus],
   ["/statistics", "통계", ChartColumn],
-  ["/manage", "관리", Settings],
+  ["/settings", "설정", Settings],
 ] as const;
 
 export function Navigation() {
@@ -22,16 +22,16 @@ export function Navigation() {
     {links.map(([url, title, Icon]) => {
       const add = url === "/transactions/new";
       const active = url === path || (url === "/dashborad" && ["/", "/dashboard"].includes(path)) ||
-        (url === "/manage" && ["/plan", "/settings", "/scheduled"].includes(path)) ||
+        (url === "/settings" && ["/plan", "/manage", "/scheduled"].includes(path)) ||
         (url === "/transactions" && path.endsWith("/edit"));
       const selected = query.get("date");
       if (add) return <TransactionTrigger key={url} target={{ month: month ?? undefined, date: path === "/transactions" ? selected ?? undefined : undefined }}
-        aria-label={title} className="action mx-1 size-12 rounded-2xl p-0 md:order-last md:mx-0 md:mt-5 md:w-full">
+        aria-label={title} className="action max-md:hidden mx-1 size-12 rounded-2xl p-0 md:order-last md:mx-0 md:mt-5 md:w-full">
         <Icon size={24} aria-hidden/><span className="max-md:sr-only">{title}</span>
       </TransactionTrigger>;
-      const href = validMonth(month) && url !== "/manage" ? monthLink(url, month) : url;
+      const href = validMonth(month) && url !== "/settings" ? monthLink(url, month) : url;
       return <Link key={url} href={href} aria-label={title} aria-current={active ? "page" : undefined}
-        className="flex min-h-12 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[13px] font-medium text-muted-foreground hover:bg-hover hover:text-foreground aria-[current=page]:font-bold aria-[current=page]:text-primary md:flex-row md:justify-start md:gap-3 md:px-4 md:text-base md:aria-[current=page]:bg-accent">
+        className="flex min-h-12 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[13px] font-medium text-muted-foreground hover:bg-hover hover:text-foreground aria-[current=page]:font-bold aria-[current=page]:text-primary md:flex-row md:justify-start md:gap-3 md:px-4 md:text-base aria-[current=page]:bg-accent">
         <Icon size={21} strokeWidth={active ? 2.4 : 1.9} aria-hidden/>
         <span>{title}</span>
       </Link>;

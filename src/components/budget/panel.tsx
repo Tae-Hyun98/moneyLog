@@ -41,7 +41,7 @@ export function BudgetPanel({ month, currentMonth = month, spent, menu = false }
         </button>
       </div>
       {!budget ? (
-        <p className="hint mt-3">{spent !== undefined && month === currentMonth ? "월 예산을 정하면 남은 기간의 하루 권장액을 계산해요." : "예산을 정하면 남은 금액을 확인할 수 있어요."}</p>
+        <p className="hint mt-3">{spent !== undefined && month === currentMonth ? "월 예산을 정하면 오늘 쓸 수 있는 돈을 계산해요." : "예산을 정하면 남은 금액을 확인할 수 있어요."}</p>
       ) : summary ? (
         <>
           <strong className={`mt-2 mb-4 block break-all leading-tight tracking-tight ${Math.abs(remaining) >= 1e12 ? "text-[clamp(18px,8cqi,38px)]" : "text-[clamp(22px,10cqi,38px)]"} ${remaining <= 0 ? "text-expense" : ""}`}>

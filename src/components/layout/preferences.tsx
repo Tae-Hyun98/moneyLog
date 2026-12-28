@@ -33,7 +33,7 @@ function parse(raw: string | null | undefined) {
 export function usePreferences() {
   const account = useContext(Context);
   const raw = useSyncExternalStore(subscribe, snapshot, () => undefined);
-  async function save(key: keyof Preferences, value: string | number) {
+  async function save(key: keyof Preferences, value: string | number | null) {
     try {
       if (account) return await savePreference(key, value);
       const current = parse(snapshot());

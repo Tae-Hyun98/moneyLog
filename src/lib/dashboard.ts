@@ -73,3 +73,10 @@ export function dashboardMetrics(rows: Transaction[], expenses: FixedExpense[], 
 }
 
 export type DashboardMetrics = ReturnType<typeof dashboardMetrics>;
+
+// 오늘 쓴 변동비를 먼저 복원해야 기록할 때마다 하루 한도가 달라지지 않습니다.
+export function dailyWallet({ available, remainingDays, todaySpent }: Pick<DashboardMetrics, "available" | "remainingDays" | "todaySpent">, limit: number | null) {
+  const automatic = available === null ? null : Math.max(0, Math.floor((available + todaySpent) / remainingDays));
+  const cap = automatic === null ? limit : limit === null ? automatic : Math.min(limit, automatic);
+  return { automatic, cap, left: cap === null ? null : cap - todaySpent };
+}

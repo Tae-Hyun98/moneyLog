@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { planError, type MonthlyPlan } from "@/lib/monthly-plan";
+import { emptyPlan, expenseError, type FixedExpense, planError, type MonthlyPlan } from "@/lib/monthly-plan";
 import { authClient, currentUser } from "@/lib/supabase/server";
 
 export async function savePlan(plan: MonthlyPlan, previous: string | null) {
@@ -27,4 +27,21 @@ export async function savePlan(plan: MonthlyPlan, previous: string | null) {
   if (!data) return { error: "다른 곳에서 먼저 저장했습니다. 새로고침 후 확인해 주세요." };
   revalidatePath("/", "layout");
   return { revision };
+}
+
+export async function appendExpenses(items: FixedExpense[]) {
+  const user = await currentUser();
+  const client = await authClient(true);
+  if (!client || !user) return "다시 로그인해 주세요.";
+  const problem = expenseError(items);
+  if (problem) return problem;
+  const { data, error } = await client.from("monthly_plans")
+    .select("gross, exempt, income_tax, local_tax, other, expenses, revision")
+    .eq("user_id", user.id).maybeSingle();
+  if (error || (data && planError(data))) return "기존 급여와 고정지출을 확인할 수 없어요.";
+  const plan: MonthlyPlan = data ?? emptyPlan;
+  const additions = items.filter(item => !plan.expenses.some(row => row.id === item.id));
+  if (!additions.length) return null;
+  const result = await savePlan({ ...plan, expenses: [...plan.expenses, ...additions] }, data?.revision ?? null);
+  return result.error ?? null;
 }

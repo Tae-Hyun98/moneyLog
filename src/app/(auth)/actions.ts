@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { authClient, masterAccount } from "@/lib/supabase/server";
+import { rememberedUntil } from "@/lib/supabase/session-cookies";
+import { authClient, masterAccount, setRemembered } from "@/lib/supabase/server";
 
 type State = { error?: string; username?: string };
 
@@ -16,7 +17,8 @@ export async function authenticate(_previous: State, form: FormData): Promise<St
     return invalid;
   }
 
-  const client = await authClient(true);
+  const until = rememberedUntil(form.get("remember") === "on");
+  const client = await authClient(true, until);
   if (!client) return invalid;
   try {
     const { data, error } = await client.auth.signInWithPassword({
@@ -31,6 +33,7 @@ export async function authenticate(_previous: State, form: FormData): Promise<St
   } catch {
     return { username, error: "인증 서비스에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요." };
   }
+  await setRemembered(until);
   revalidatePath("/", "layout");
   redirect("/dashborad");
 }

@@ -7,6 +7,6 @@ export const metadata = pageMetadata(
   "/login",
 );
 
-export default function Login() {
-  return <AuthPanel/>;
+export default async function Login({ searchParams }: { searchParams: Promise<{ google?: string }> }) {
+  return <AuthPanel google={(await searchParams).google}/>;
 }
