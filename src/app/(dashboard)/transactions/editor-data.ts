@@ -15,7 +15,7 @@ export async function editorData(id?: string, period?: string, day?: string) {
   const [rows, expenses, context] = await Promise.all([
     loadTransactions(current, view, id),
     loadFixedExpenses(),
-    loadTransactions(current, id ? "list" : "dashboard"),
+    loadTransactions(current, id ? "list" : "frequent"),
   ]);
   if (rows && context) rows.push(...context.filter(row => row.id !== id));
   return { today, month, date, id, rows, expenses };

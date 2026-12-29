@@ -12,6 +12,7 @@ import { Schedule } from "@/components/dashboard/outlook";
 import { dashboardMetrics } from "@/lib/dashboard";
 import { Statistics } from "@/components/statistics/statistics";
 import { Card } from "@/components/ui/card";
+import { LoadingPanel } from "@/components/ui/loading";
 import { demoKey, isSample, readDemo, upgradeDemoPayments, type Demo } from "@/lib/demo";
 import { summarize } from "@/lib/ledger";
 import type { Transaction } from "@/types/transaction";
@@ -55,7 +56,7 @@ function DemoLedger(props: Props) {
   const raw = useSyncExternalStore<string | null | false | undefined>(subscribe, snapshot, () => undefined);
   const plan = useSyncExternalStore(subscribe, () => snapshot(planKey), () => null);
   const [error, setError] = useState("");
-  if (!ready || raw === undefined) return <p role="status">거래를 불러오는 중입니다.</p>;
+  if (!ready || raw === undefined) return <LoadingPanel compact={!!close || props.view === "manage"} label="거래를 불러오는 중이에요"/>;
   let demo: Demo;
   try {
     if (raw === false) throw new Error();

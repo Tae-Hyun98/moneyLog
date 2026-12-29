@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { LoadingStatus } from "@/components/ui/loading";
 import { editorData } from "@/app/(dashboard)/transactions/editor-data";
 import { CloseTransaction, OpenTransaction, type TransactionTarget } from "./trigger";
 import { LedgerView } from "./ledger-view";
@@ -38,7 +39,7 @@ function TransactionModal({ target, close }: { target: TransactionTarget; close:
     <CloseTransaction value={() => dialog.current?.close()}>
       {data ? <LedgerView {...data} view={target.id ? "edit" : "new"}/> :
         <div className="flex items-center justify-between gap-3">
-          {failed ? <p role="alert">거래를 불러오지 못했습니다. 다시 시도해 주세요.</p> : <p role="status">거래를 불러오는 중입니다.</p>}
+          {failed ? <p role="alert">거래를 불러오지 못했습니다. 다시 시도해 주세요.</p> : <LoadingStatus label="거래를 불러오는 중이에요"/>}
           <button className="icon" aria-label="닫기" onClick={() => dialog.current?.close()}><X/></button>
         </div>}
     </CloseTransaction>

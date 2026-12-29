@@ -20,7 +20,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   return <BudgetOwner value={user ? await loadBudgets(user.id) : null} key={user?.id ?? 'demo'}>
     <PreferencesProvider value={user?.preferences ?? null}>
     <TransactionProvider>
-    <aside className="app-navigation fixed bottom-0 z-20 md:overflow-y-auto border-t bg-card md:inset-y-0 md:w-56 md:border-t-0 md:border-r">
+    <aside className="app-navigation fixed z-20 md:overflow-y-auto md:bg-card md:inset-y-0 md:w-56 md:border-r">
       <div className="hidden h-16 items-center px-7 md:flex"><Brand/></div>
       <Suspense><Navigation/></Suspense>
     </aside>

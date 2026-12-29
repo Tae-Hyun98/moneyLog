@@ -5,6 +5,7 @@ import { CalendarRange, Pencil, X } from "lucide-react";
 import { usageLabel, won } from "@/lib/money";
 import { BudgetEditor } from "./editor";
 import { useBudget } from "./use-budget";
+import { LoadingStatus } from "@/components/ui/loading";
 
 export function BudgetPanel({ month, currentMonth = month, spent, menu = false }: { menu?: boolean; month: string; currentMonth?: string; spent?: number }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -20,7 +21,7 @@ export function BudgetPanel({ month, currentMonth = month, spent, menu = false }
     return <p role="alert" className="text-expense">계정 예산을 불러오지 못했습니다. 새로고침해 주세요.</p>;
   }
   if (base === undefined || override === undefined) {
-    return <p className="hint py-4" role="status">예산을 불러오는 중입니다.</p>;
+    return <LoadingStatus label="예산을 불러오는 중이에요"/>;
   }
 
   const usage = spent !== undefined && budget ? spent / budget * 100 : 0;

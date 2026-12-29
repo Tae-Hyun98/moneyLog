@@ -129,6 +129,6 @@ export function TransactionBrowser({ transactions, today, month }: Props) {
     </div>
     <TransactionList rows={rows} today={today} filtered={!!query || filters.length > 0}
       empty={date && !query && !filters.length ? "이날은 아직 기록이 없어요." : undefined}/>
-    <TransactionTrigger target={{ month, date }} className="action mt-5 min-h-13 w-full max-md:sticky max-md:bottom-[calc(5rem+env(safe-area-inset-bottom))] md:w-auto"><Plus size={18}/>{date ? Number(date.slice(-2)) + "일 지출 기록" : "거래 기록"}</TransactionTrigger>
+    <TransactionTrigger target={{ month, date }} className="action mt-5 min-h-13 w-full max-md:sticky max-md:bottom-[calc(5.75rem+env(safe-area-inset-bottom))] md:w-auto"><Plus size={18}/>{date ? Number(date.slice(-2)) + "일 지출 기록" : "거래 기록"}</TransactionTrigger>
   </>;
 }

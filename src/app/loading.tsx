@@ -1,3 +1,9 @@
+import { Brand } from "@/components/layout/brand";
+import { LoadingPanel } from "@/components/ui/loading";
+
 export default function Loading() {
-  return <p role="status" className="animate-pulse p-8 text-center">가계부를 불러오고 있습니다.</p>;
+  return <div className="app-content mx-auto max-w-[1200px] pb-8 md:pt-8 xl:px-12">
+    <div className="flex h-16 items-center"><Brand/></div>
+    <LoadingPanel/>
+  </div>;
 }

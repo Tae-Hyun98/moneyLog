@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { LoadingPanel } from "@/components/ui/loading";
 import { getToday } from "@/lib/today";
 import { validMonth } from "@/lib/calendar";
 import { editorData } from "@/app/(dashboard)/transactions/editor-data";
@@ -19,13 +21,21 @@ export async function Ledger({ view, id, title, searchParams }: Props) {
     const data = await editorData(id, month, typeof query?.date === "string" ? query.date : "");
     return <LedgerView key={month} view={view} {...data}/>;
   }
-  const schedule = view === "scheduled" || view === "manage";
-  const [rows, expenses] = await Promise.all([
-    loadTransactions(schedule ? current : month, schedule ? "list" : view, id),
-    schedule || (view === "dashboard" && month === current) ? loadFixedExpenses() : null,
-  ]);
   return <>
     {title && <Title today={iso} title={title} month={month} current={current}/>}
-    <LedgerView key={month} view={view} id={id} today={iso} month={month} date="" rows={rows} expenses={expenses}/>
+    <Suspense key={month} fallback={<LoadingPanel compact={view === "manage"}/>}>
+      <LedgerData view={view} month={month} iso={iso} id={id}/>
+    </Suspense>
   </>;
+}
+
+async function LedgerData({ view, month, iso, id }: Pick<Props, "view" | "id"> & { month: string; iso: string }) {
+  const current = iso.slice(0, 7);
+  const schedule = view === "scheduled" || view === "manage";
+  const scope = view === "statistics" ? "statistics" : view === "dashboard" && month === current ? "dashboard" : "list";
+  const [rows, expenses] = await Promise.all([
+    loadTransactions(schedule ? current : month, scope, id),
+    schedule || (view === "dashboard" && month === current) ? loadFixedExpenses() : null,
+  ]);
+  return <LedgerView view={view} id={id} today={iso} month={month} date="" rows={rows} expenses={expenses}/>;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { LoadingStatus } from "@/components/ui/loading";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ChevronLeft, Plus, Pencil } from "lucide-react";
@@ -40,7 +41,7 @@ export function Planner(props: Props) {
   }, [props.demo, props.initial]);
 
   if (!props.demo) return <PlanForm {...props}/>;
-  if (!local) return <p role="status">급여와 고정비를 불러오는 중입니다.</p>;
+  if (!local) return <LoadingStatus label="급여와 고정비를 불러오는 중이에요"/>;
   if (local === "error") return <p role="alert">브라우저의 저장 데이터를 읽지 못했습니다. 기존 값은 변경하지 않았습니다.</p>;
   return <PlanForm month={props.month} demo initial={local.plan} revision={local.raw}/>;
 }
@@ -166,7 +167,7 @@ function PlanForm({ initial, demo, revision, month }: Props) {
         </Card>
       </fieldset>
       {error && <Card role="alert" className="text-expense lg:col-span-2">{error}</Card>}
-      {(dirty || notice || problem) && <div className={`flex flex-col-reverse items-center gap-2 rounded-xl border bg-card p-4 sm:flex-row-reverse sm:justify-between lg:col-span-2 ${dirty && !error ? "sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] z-10 shadow-md md:bottom-4 [@media(max-height:480px)]:static" : ""}`}>
+      {(dirty || notice || problem) && <div className={`flex flex-col-reverse items-center gap-2 rounded-xl border bg-card p-4 sm:flex-row-reverse sm:justify-between lg:col-span-2 ${dirty && !error ? "sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-10 shadow-md md:bottom-4 [@media(max-height:480px)]:static" : ""}`}>
         {dirty && <button disabled={pending || !!error} className="action w-full sm:w-auto">{pending ? "저장 중…" : "변경 사항 저장"}</button>}
         {problem ? <p role="alert" className="text-expense">{problem}</p> :
           <p className="hint text-center" role="status">{notice || "변경 사항을 저장해 주세요."}</p>}

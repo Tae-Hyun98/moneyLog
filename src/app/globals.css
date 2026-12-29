@@ -135,10 +135,22 @@
   @media (width < 48rem) {
     html {
       scroll-padding-top: calc(4rem + env(safe-area-inset-top));
-      scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+      scroll-padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
     }
     body { @apply bg-card; }
-    .app-navigation { padding-top: 0; }
+    .app-navigation {
+      inset-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+      bottom: calc(.625rem + env(safe-area-inset-bottom));
+      max-width: 28rem;
+      margin-inline: auto;
+      padding-top: 0;
+      border: 1px solid var(--border);
+      border-radius: 1.875rem;
+      background: color-mix(in srgb, var(--card) 96%, transparent);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 6px 24px rgb(0 0 0 / .12), 0 1px 4px rgb(0 0 0 / .05);
+    }
+    .app-navigation nav { padding-inline: clamp(4px, 2vw, 8px); }
     .month-toolbar {
       position: sticky;
       top: env(safe-area-inset-top);

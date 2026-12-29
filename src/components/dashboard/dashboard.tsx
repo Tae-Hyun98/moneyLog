@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LoadingPanel } from "@/components/ui/loading";
 import { useRouter, useSearchParams } from "next/navigation";
 import { usePreferences } from "@/components/layout/preferences";
 import { Setup } from "./setup";
@@ -44,7 +45,7 @@ export function Dashboard({ demo, today, rows, expenses, totals }: Props) {
   const firstVisit = !query.has("summary") && !budget && !daily && !base.legacy && !override.legacy;
   const valid = base.status !== "error" && !loading && ready;
   if (current && (!ready || loading || base.legacy === undefined || override.legacy === undefined)) {
-    return <p role="status">예산을 확인하고 있어요.</p>;
+    return <LoadingPanel label="예산을 확인하고 있어요"/>;
   }
   if (metrics && expenses && valid && (requested || (setup ?? firstVisit))) {
     const target = override.amount ? override : base;
