@@ -1,3 +1,5 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { refreshSettings } from "@/lib/ledger-queries";
 import { BudgetOwner } from "./owner";
 import { changeBudget } from "@/app/(dashboard)/budget-actions";
 import { useContext, useSyncExternalStore } from "react";
@@ -23,6 +25,7 @@ function read(key: string) {
 }
 
 export function useBudget(period: string) {
+  const client = useQueryClient();
   const source = useContext(BudgetOwner);
   const owner = source?.owner;
   const key = owner ? `moneylog:budget:${owner}:${period}` : "moneylog:budget:" + period;
@@ -31,10 +34,15 @@ export function useBudget(period: string) {
   );
   const values = source?.values;
   const synced = typeof values === "object";
-  const amount = synced ? values[period] ?? null : local;
+  const amount = synced ? values[period] ?? null : values === "loading" ? undefined : values === "error" ? null : local;
 
   async function save(value: number | null) {
-    if (synced) return changeBudget(period, value, amount ?? null);
+    if (synced) {
+      const message = await changeBudget(period, value, amount ?? null);
+      await refreshSettings(client);
+      return message;
+    }
+    if (values === "loading") return "예산을 확인하고 있어요.";
     if (source?.values === "error") return "예산을 불러오지 못했습니다.";
     if (value === null) localStorage.removeItem(key);
     else localStorage.setItem(key, String(value));

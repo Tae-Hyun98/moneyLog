@@ -1,3 +1,7 @@
+export type SaveTransaction = (
+  id: string | null, entry: Omit<Transaction, "id"> | null, payment?: Transaction,
+) => Promise<string | null>;
+
 export type Transaction = {
   id: string;
   date: string;

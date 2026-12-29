@@ -1,5 +1,8 @@
 "use client";
 
+import { useQueries, useQueryClient } from "@tanstack/react-query";
+import { BudgetOwner } from "@/components/budget/owner";
+import { periods, transactionsQuery, updateTransactions } from "@/lib/ledger-queries";
 import { CalendarClock, ChevronRight } from "lucide-react";
 import { won } from "@/lib/money";
 import Link from "next/link";
@@ -17,12 +20,12 @@ import { LoadingPanel } from "@/components/ui/loading";
 import { Title } from "@/components/layout/title";
 import { demoKey, isSample, readDemo, upgradeDemoPayments, type Demo } from "@/lib/demo";
 import { summarize } from "@/lib/ledger";
-import type { Transaction } from "@/types/transaction";
+import type { SaveTransaction, Transaction } from "@/types/transaction";
 import { TransactionBrowser } from "./browser";
 import { Editor } from "./editor";
 
 export type Screen = "dashboard" | "statistics" | "list" | "edit" | "new" | "scheduled" | "manage";
-type Props = { view: Screen; title?: string; today: string; month: string; date: string; rows: Transaction[] | null; id?: string; expenses: FixedExpense[] | null };
+type Props = { previewStatus?: "loading" | "error"; view: Screen; title?: string; today: string; month: string; date: string; rows: Transaction[] | null; id?: string; expenses: FixedExpense[] | null };
 
 function subscribe(refresh: () => void) {
   window.addEventListener("storage", refresh);
@@ -40,14 +43,59 @@ function snapshot(key = demoKey) {
   catch { return false; }
 }
 
+type ViewProps = Omit<Props, "rows" | "expenses">;
+
+export function CachedLedger(props: ViewProps) {
+  const account = useContext(BudgetOwner);
+  if (!account) return <DemoLedger {...props} rows={null} expenses={null}/>;
+  return <AccountLedger {...props} account={account}/>;
+}
+
+function AccountLedger({ account, ...props }: ViewProps & {
+  account: NonNullable<React.ContextType<typeof BudgetOwner>>;
+}) {
+  const { view, today, month } = props;
+  const current = today.slice(0, 7);
+  const ends = periods(current, view === "new" ? current : month, view === "statistics");
+  const results = useQueries({ queries: ends.map(end => transactionsQuery(account.owner, end)) });
+  const missing = results.some(result => !result.data);
+  const failed = results.some(result => result.isError);
+  if (view !== "new" && missing && failed) return <Card role="alert">
+    거래를 불러오지 못했습니다. <button className="text-link" onClick={() => {
+      for (const result of results) if (result.isError) void result.refetch();
+    }}>다시 시도</button>
+  </Card>;
+  if (view !== "new" && (missing || account.values === "loading")) {
+    return <LoadingPanel view={view} toolbar={!!props.title}/>;
+  }
+  const rows = results.length === 1 ? results[0].data ?? [] : results.flatMap(result => result.data ?? []);
+  return <>
+    {failed && view !== "new" && <p role="alert">동기화하지 못해 이전 거래를 표시하고 있어요.</p>}
+    <LedgerView {...props} rows={rows} expenses={missing ? null : account.expenses}
+      previewStatus={failed ? "error" : missing || account.values === "loading" ? "loading" : undefined}/>
+  </>;
+}
+
 export function LedgerView(props: Props) {
-  if (props.rows !== null) return <Content {...props} entries={props.rows} save={changeTransaction}/>;
+  const client = useQueryClient();
+  const account = useContext(BudgetOwner);
+  const save: SaveTransaction = async (id, entry, payment) => {
+    if (!account) return "로그인 상태를 확인해 주세요.";
+    const result = await changeTransaction(id, entry, payment);
+    if (typeof result === "string") {
+      void client.invalidateQueries({ queryKey: ["transactions", account.owner] });
+      return result;
+    }
+    await updateTransactions(client, account.owner, result, entry === null);
+    return null;
+  };
+  if (props.rows !== null) return <Content {...props} entries={props.rows} save={save}/>;
   return <DemoLedger {...props}/>;
 }
 
 function DemoLedger(props: Props) {
   const close = useContext(CloseTransaction);
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(!!close);
   useEffect(() => {
     try {
       upgradeDemoPayments();
@@ -79,7 +127,7 @@ function DemoLedger(props: Props) {
     }
   }
 
-  const save: typeof changeTransaction = async (id, entry, payment) => {
+  const save: SaveTransaction = async (id, entry, payment) => {
     const rows = [...demo.rows];
     if (entry?.fixed_expense_id && rows.some(row => row.id !== id &&
       row.fixed_expense_id === entry.fixed_expense_id && row.date.slice(0, 7) === entry.date.slice(0, 7))) {
@@ -121,7 +169,7 @@ function DemoLedger(props: Props) {
 }
 
 type ContentProps = Props & {
-  entries: Transaction[]; save: typeof changeTransaction;
+  entries: Transaction[]; save: SaveTransaction;
 };
 
 function Content(props: ContentProps) {
@@ -144,7 +192,7 @@ function Content(props: ContentProps) {
   </OpenTransaction>;
 }
 
-function LedgerBody({ view, today, month, date, entries, id, save, rows, expenses }: ContentProps) {
+function LedgerBody({ previewStatus, view, today, month, date, entries, id, save, rows, expenses }: ContentProps) {
   const close = useContext(CloseTransaction);
   if (view === "manage") return <Link className="menu-row" href="/scheduled">
     <span className="bg-violet-500/10 text-violet-600 dark:text-violet-300"><CalendarClock/></span>
@@ -161,7 +209,7 @@ function LedgerBody({ view, today, month, date, entries, id, save, rows, expense
     if (view === "edit" && !item) {
       return <Card>거래를 찾을 수 없습니다. {close ? <button className="text-link" onClick={close}>닫기</button> : <Link className="text-link" href="/transactions">목록으로</Link>}</Card>;
     }
-    return <Editor entries={entries} expenses={expenses} initialDate={date} key={id ?? "new"} today={today} month={item?.date.slice(0, 7) ?? month} item={item} demo={rows === null} save={save}/>;
+    return <Editor previewStatus={previewStatus} entries={entries} expenses={expenses} initialDate={date} key={id ?? "new"} today={today} month={item?.date.slice(0, 7) ?? month} item={item} demo={rows === null} save={save}/>;
   }
 
   const totals = summarize(entries, month);

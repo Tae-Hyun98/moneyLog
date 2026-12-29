@@ -1,3 +1,5 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { refreshSettings } from "@/lib/ledger-queries";
 import { useState } from "react";
 import { Check, Plus } from "lucide-react";
 import { appendExpenses } from "@/app/(dashboard)/plan/actions";
@@ -27,6 +29,7 @@ type Props = {
 };
 
 export function Setup({ today, rows, expenses, daily, initial, monthly, demo, synced, save, close }: Props) {
+  const client = useQueryClient();
   const [step, setStep] = useState(1);
   const [amount, setAmount] = useState(initial ?? 1500000);
   const [drafts, setDrafts] = useState<FixedExpense[]>([]);
@@ -46,6 +49,7 @@ export function Setup({ today, rows, expenses, daily, initial, monthly, demo, sy
         const message = demo ? appendDemo(additions) : await appendExpenses(additions);
         if (message) return setError(message);
         setSaved(true);
+        if (!demo) await Promise.all([refreshSettings(client), client.invalidateQueries({ queryKey: ["plan"] })]);
       }
       const message = initial === amount ? null : await save(amount);
       if (message) return setError(message);

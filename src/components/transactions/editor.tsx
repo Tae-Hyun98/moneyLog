@@ -8,8 +8,8 @@ import { isSample } from "@/lib/demo";
 import { won } from "@/lib/money";
 import { monthLink } from "@/lib/calendar";
 import type { FixedExpense } from "@/lib/monthly-plan";
-import type { Transaction } from "@/types/transaction";
-import type { changeTransaction } from "@/app/(dashboard)/transactions/actions";
+import type { SaveTransaction, Transaction } from "@/types/transaction";
+
 import { CategoryIcon } from "./category-icon";
 import { EntryForm } from "./entry-form";
 import { editorData } from "@/app/(dashboard)/transactions/editor-data";
@@ -24,10 +24,11 @@ type Props = {
   month: string;
   demo: boolean;
   loadOnEdit?: boolean;
-  save: typeof changeTransaction;
+  previewStatus?: "loading" | "error";
+  save: SaveTransaction;
 };
 
-export function Editor({ item, today, entries, expenses, initialDate, month, demo, save, loadOnEdit }: Props) {
+export function Editor({ item, today, entries, expenses, initialDate, month, demo, save, loadOnEdit, previewStatus }: Props) {
   const close = useContext(CloseTransaction);
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -113,7 +114,7 @@ export function Editor({ item, today, entries, expenses, initialDate, month, dem
         <button disabled={pending} className="flex min-h-11 w-full items-center justify-center gap-2 text-expense"
           onClick={() => dialog.current?.showModal()}><Trash2 size={17}/>거래 삭제</button>
       </> : <EntryForm item={item} today={context?.today ?? today} initialDate={initialDate || (month < today.slice(0, 7) ? month + "-01" : today)}
-        favorites={favorites} entries={context?.rows ?? entries} expenses={context ? context.expenses : expenses} pending={pending} commit={commit} setError={setError}/>}
+        previewStatus={previewStatus} favorites={favorites} entries={context?.rows ?? entries} expenses={context ? context.expenses : expenses} pending={pending} commit={commit} setError={setError}/>}
       {error && <p role="alert" className="text-expense">{error}</p>}
       {demo && <p className="hint text-center">{item && isSample(item.id) ? "예시 거래입니다. 수정해도 예시로 구분됩니다." : "이 브라우저에만 저장됩니다."}</p>}
       {item && (

@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import { X } from "lucide-react";
-import type { changeTransaction } from "@/app/(dashboard)/transactions/actions";
+import type { SaveTransaction } from "@/types/transaction";
 import { AmountInput } from "@/components/ui/amount-input";
 import { DatePicker } from "@/components/ui/date-picker";
 import type { DashboardMetrics } from "@/lib/dashboard";
@@ -10,7 +10,7 @@ import { validEntry } from "@/lib/ledger";
 export type PaymentProps = {
   today: string;
   bill: DashboardMetrics["bills"][number];
-  save: typeof changeTransaction;
+  save: SaveTransaction;
 };
 
 export function PaymentDialog({ today, bill, save }: PaymentProps) {
