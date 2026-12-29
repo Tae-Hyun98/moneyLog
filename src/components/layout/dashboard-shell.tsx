@@ -2,13 +2,12 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { authConfig } from "@/lib/supabase/config";
 import { currentUser } from "@/lib/supabase/server";
-import { BudgetOwner } from "@/components/budget/owner";
-import { loadBudgets } from "@/lib/supabase/budgets";
+import { AccountProvider } from "@/components/budget/owner";
+import { getToday } from "@/lib/today";
 import { Logout } from "@/components/auth/logout";
 import Link from "next/link";
 import { LogIn } from "lucide-react";
 import { Brand } from "@/components/layout/brand";
-import { PreferencesProvider } from "@/components/layout/preferences";
 import { TransactionProvider } from "@/components/transactions/modal";
 import { Navigation } from "@/components/layout/navigation";
 import { ThemeButton } from "@/components/layout/theme";
@@ -17,9 +16,8 @@ import { InstallProvider } from "@/components/layout/install-app";
 export default async function DashboardShell({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   if (authConfig() && !user) redirect("/login");
-  return <BudgetOwner value={user ? await loadBudgets(user.id) : null} key={user?.id ?? 'demo'}>
-    <PreferencesProvider value={user?.preferences ?? null}>
-    <TransactionProvider>
+  return <AccountProvider owner={user?.id ?? ""} preferences={user?.preferences ?? null} key={user?.id ?? "demo"}>
+    <TransactionProvider today={(await getToday()).iso}>
     <aside className="app-navigation fixed z-20 md:overflow-y-auto md:bg-card md:inset-y-0 md:w-56 md:border-r">
       <div className="hidden h-16 items-center px-7 md:flex"><Brand/></div>
       <Suspense><Navigation/></Suspense>
@@ -39,6 +37,5 @@ export default async function DashboardShell({ children }: { children: React.Rea
       </main>
     </div>
     </TransactionProvider>
-    </PreferencesProvider>
-  </BudgetOwner>;
+  </AccountProvider>;
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import { createContext, useContext, useSyncExternalStore, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { refreshSettings } from "@/lib/ledger-queries";
 import { savePreference } from "@/app/(dashboard)/preferences";
 import { readPreferences, type Preferences } from "@/lib/preferences";
 
@@ -31,11 +33,16 @@ function parse(raw: string | null | undefined) {
 }
 
 export function usePreferences() {
+  const client = useQueryClient();
   const account = useContext(Context);
   const raw = useSyncExternalStore(subscribe, snapshot, () => undefined);
   async function save(key: keyof Preferences, value: string | number | null) {
     try {
-      if (account) return await savePreference(key, value);
+      if (account) {
+        const message = await savePreference(key, value);
+        if (!message) await refreshSettings(client);
+        return message;
+      }
       const current = parse(snapshot());
       localStorage.setItem(storageKey, JSON.stringify({
         wonsnap_daily: current.daily, wonsnap_nickname: current.nickname, ["wonsnap_" + key]: value,

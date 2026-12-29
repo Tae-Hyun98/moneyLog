@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { siteName, siteUrl } from "@/lib/metadata";
 import { ThemeProvider } from "next-themes";
+import { QueryProvider } from "@/components/layout/query-provider";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 
@@ -25,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return <html lang="ko" suppressHydrationWarning>
     <body>
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-        {children}
+        <QueryProvider>{children}</QueryProvider>
       </ThemeProvider>
     </body>
   </html>;

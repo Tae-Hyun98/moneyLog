@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { planQuery, refreshSettings } from "@/lib/ledger-queries";
+import { BudgetOwner } from "@/components/budget/owner";
+import { useContext, useEffect, useRef, useState, type FormEvent } from "react";
 import { LoadingPanel } from "@/components/ui/loading";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -11,7 +14,7 @@ import { Card } from "@/components/ui/card";
 import { upgradeDemoPayments } from "@/lib/demo";
 import { won } from "@/lib/money";
 import { ExpenseDialog } from "./expense-dialog";
-import { planError, planKey as demoKey, type MonthlyPlan } from "@/lib/monthly-plan";
+import { emptyPlan, planError, planKey as demoKey, type MonthlyPlan } from "@/lib/monthly-plan";
 import { PlanResult } from "./result";
 
 const fields = [
@@ -28,7 +31,16 @@ function amount(raw: string) {
 
 type Props = { month: string; demo: boolean; initial: MonthlyPlan; revision: string | null };
 
-export function Planner(props: Props) {
+export function CachedPlanner({ month }: { month: string }) {
+  const owner = useContext(BudgetOwner)?.owner;
+  const { data, isError, refetch } = useQuery(planQuery(owner ?? ""));
+  if (!owner) return <Planner month={month} demo initial={emptyPlan} revision={null}/>;
+  if (!data && isError) return <p role="alert">급여와 고정비를 불러오지 못했어요. <button className="text-link" onClick={() => void refetch()}>다시 시도</button></p>;
+  if (!data) return <LoadingPanel view="plan"/>;
+  return <PlanForm month={month} demo={false} initial={data.plan} revision={data.revision}/>;
+}
+
+function Planner(props: Props) {
   const [local, setLocal] = useState<{ plan: MonthlyPlan; raw: string | null } | "error">();
   useEffect(() => {
     if (!props.demo) return;
@@ -47,6 +59,8 @@ export function Planner(props: Props) {
 }
 
 function PlanForm({ initial, demo, revision, month }: Props) {
+  const client = useQueryClient();
+  const owner = useContext(BudgetOwner)?.owner;
   const query = useSearchParams();
   const [salary, setSalary] = useState(query.get("section") === "salary");
   const [pay, setPay] = useState(initial);
@@ -54,11 +68,22 @@ function PlanForm({ initial, demo, revision, month }: Props) {
   const [editing, setEditing] = useState<number | null>(null);
   const [dirty, setDirty] = useState(false);
   const previous = useRef(revision);
+  const [fieldVersion, setFieldVersion] = useState(revision);
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState("");
   const [problem, setProblem] = useState("");
   const plan = { ...pay, expenses: rows.map(({ id, title, amount, day, month }) => ({ id, title: title.trim(), amount, day, month })) };
   const error = planError(plan);
+
+  // 다른 기기에서 저장한 계획은 편집 중인 초안을 덮어쓰지 않는다.
+  useEffect(() => {
+    if (demo || pending || dirty || editing !== null || revision === previous.current) return;
+    previous.current = revision;
+    setFieldVersion(revision);
+    setRows(initial.expenses);
+    setPay(initial);
+    setNotice("");
+  }, [demo, pending, dirty, editing, revision, initial]);
 
   function changed() {
     setDirty(true);
@@ -70,7 +95,8 @@ function PlanForm({ initial, demo, revision, month }: Props) {
     const tax = key === "income_tax" || key === "local_tax";
     return <label key={key} className="min-w-0">{label}
       <AmountInput placeholder={placeholder} maxLength={15}
-        defaultValue={!tax && !initial[key] ? "" : initial[key]?.toLocaleString("ko-KR") ?? ""}
+        key={fieldVersion ?? "default"}
+        defaultValue={!tax && !pay[key] ? "" : pay[key]?.toLocaleString("ko-KR") ?? ""}
         onChange={e => {
           const raw = e.currentTarget.value;
           const value = !raw && tax ? null : amount(raw);
@@ -99,6 +125,12 @@ function PlanForm({ initial, demo, revision, month }: Props) {
         const result = await savePlan(plan, previous.current);
         if (result.error) return setProblem(result.error);
         previous.current = result.revision ?? null;
+        if (owner) {
+          const key = planQuery(owner).queryKey;
+          await client.cancelQueries({ queryKey: key });
+          client.setQueryData(key, { owner, plan, revision: previous.current });
+          await refreshSettings(client);
+        }
       }
       setDirty(false);
       setNotice(demo ? "이 브라우저에 저장했습니다." : "계정에 저장했습니다.");

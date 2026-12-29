@@ -1,11 +1,10 @@
 import { Suspense } from "react";
 import { LoadingPanel } from "@/components/ui/loading";
 import { getToday } from "@/lib/today";
+import { validDate } from "@/lib/ledger";
 import { validMonth } from "@/lib/calendar";
 import { editorData } from "@/app/(dashboard)/transactions/editor-data";
-import { loadTransactions } from "@/lib/supabase/transactions";
-import { loadFixedExpenses } from "@/lib/supabase/fixed-expenses";
-import { LedgerView, type Screen } from "./ledger-view";
+import { CachedLedger, LedgerView, type Screen } from "./ledger-view";
 
 export type LedgerPageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -22,16 +21,10 @@ export async function Ledger({ view, id, title, searchParams }: Props) {
 }
 
 async function LedgerData({ view, month, iso, id, title, date }: Pick<Props, "view" | "id" | "title"> & { month: string; iso: string; date: string }) {
-  if (view === "new" || view === "edit") {
+  if (view === "edit") {
     const data = await editorData(id, month, date);
     return <LedgerView view={view} {...data}/>;
   }
-  const current = iso.slice(0, 7);
-  const schedule = view === "scheduled" || view === "manage";
-  const scope = view === "statistics" ? "statistics" : view === "dashboard" && month === current ? "dashboard" : "list";
-  const [rows, expenses] = await Promise.all([
-    loadTransactions(schedule ? current : month, scope, id),
-    schedule || (view === "dashboard" && month === current) ? loadFixedExpenses() : null,
-  ]);
-  return <LedgerView view={view} title={title} id={id} today={iso} month={month} date="" rows={rows} expenses={expenses}/>;
+  const selected = validDate(date) && date.startsWith(month) && date <= iso ? date : "";
+  return <CachedLedger view={view} title={title} today={iso} month={month} date={selected}/>;
 }

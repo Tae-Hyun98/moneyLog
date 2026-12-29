@@ -9,7 +9,7 @@ import { loadFixedExpenses } from "@/lib/supabase/fixed-expenses";
 import { validEntry } from "@/lib/ledger";
 import type { Transaction } from "@/types/transaction";
 
-export async function changeTransaction(id: string | null, entry: Omit<Transaction, "id"> | null, payment?: Transaction): Promise<string | null> {
+export async function changeTransaction(id: string | null, entry: Omit<Transaction, "id"> | null, payment?: Transaction): Promise<string | Transaction> {
   const client = await authClient(true);
   const user = await currentUser();
   if (!client || !user) return "로그인 상태를 확인해 주세요.";
@@ -46,11 +46,11 @@ export async function changeTransaction(id: string | null, entry: Omit<Transacti
       ? table.update(fields).eq("user_id", user.id).eq("id", id)
       : table.insert({ ...fields, fixed_expense_id: entry.fixed_expense_id ?? null });
   }
-  const { data, error } = await query.select("id").maybeSingle();
+  const { data, error } = await query.select("id,date,title,amount,category,memo,fixed_expense_id").maybeSingle();
   if (error?.code === "23505") return "이미 등록된 결제입니다. 거래 내역을 확인해 주세요.";
   if (error) return "거래를 저장하지 못했습니다. 연결 상태를 확인해 주세요.";
   if (!data && payment) return "거래가 변경되었거나 이미 삭제되었습니다. 새로고침해 주세요.";
   if (!data) return "해당 거래가 없거나 변경 권한이 없습니다.";
-  revalidatePath("/", "layout");
-  return null;
+  if (id) revalidatePath("/transactions/" + id + "/edit");
+  return data;
 }

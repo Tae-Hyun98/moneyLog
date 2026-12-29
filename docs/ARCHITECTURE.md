@@ -27,8 +27,8 @@ flowchart LR
 ### 홈을 열 때
 
 1. [대시보드 레이아웃](../src/app/%28dashboard%29/layout.tsx)이 현재 사용자를 확인한다. 계정 모드에서 인증되지 않으면 로그인으로 이동한다.
-2. [Ledger](../src/components/transactions/ledger.tsx)가 한국 기준 오늘과 조회 월을 정한다. 거래와 필요한 고정비를 병렬로 읽는다.
-3. [거래 조회](../src/lib/supabase/transactions.ts)는 현재 홈에서 이번 달과 지난달을, 과거 홈과 내역에서 해당 월을 조회한다. 통계와 자주 쓰는 거래는 최대 6개월을 가져온다. 거래일·생성 시각·ID 내림차순으로 정렬하고 최대 500행씩 조회한다. 첫 응답의 전체 건수에 도달하면 추가 요청을 멈춘다.
+2. [Ledger](../src/components/transactions/ledger.tsx)가 한국 기준 오늘과 조회 월을 정한다. [계정별 캐시](../src/lib/ledger-queries.ts)는 거래와 예산·고정비·사용자 설정을 병렬 조회한다. 급여 계획은 해당 화면에서만 요청한다.
+3. [가계부 API](../src/app/api/ledger/route.ts)는 서버에서 지정 계정을 검사하고 그 계정의 데이터만 반환한다. 응답에는 `private, no-store`를 적용한다. [거래 조회](../src/lib/supabase/transactions.ts)는 이번 달을 기준으로 겹치지 않는 6개월 구간을 최대 500행씩 읽는다. 저장 후 해당 거래만 관련 캐시에 반영하며 탭 복귀와 재연결 시 활성 쿼리를 재조회한다.
 4. [LedgerView](../src/components/transactions/ledger-view.tsx)는 계정 데이터 또는 데모 저장소를 읽어 화면에 전달한다. [Dashboard](../src/components/dashboard/dashboard.tsx)는 월별 예산과 기본 예산의 우선순위를 적용한다.
 5. [dashboardMetrics와 dailyWallet](../src/lib/dashboard.ts)이 일정 매칭, 남은 생활비, 오늘의 한도를 계산한다. [거래 입력창](../src/components/transactions/entry-form.tsx)은 입력 중인 거래로 목록을 가상 교체해 같은 함수로 미리보기를 만든다.
 

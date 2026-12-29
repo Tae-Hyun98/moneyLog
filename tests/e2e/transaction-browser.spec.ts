@@ -41,21 +41,25 @@ test("월 이동 후 보기 방식과 필터를 유지하고 거래 상세를 �
   await expect(detail).toHaveCount(0);
 });
 
-test("빠른 기록 요청을 기다리는 동안 키패드 스켈레톤을 표시한다", async ({ page }) => {
+test("빠른 기록을 열 때 서버 응답 없이 바로 금액을 입력한다", async ({ page }) => {
   await page.goto("/transactions?view=month");
-  await expect(page.getByRole("button", { name: "월 전체" })).toBeVisible();
-  let release!: () => void;
-  const wait = new Promise<void>(resolve => { release = resolve; });
-  await page.route("**/transactions**", async route => {
-    if (route.request().method() === "POST") await wait;
-    await route.continue();
+  const open = page.getByRole("button", { name: "거래 기록", exact: true });
+  await expect(open).toBeVisible();
+  let calls = 0;
+  await page.route("**/*", route => {
+    if (route.request().method() === "POST" || route.request().url().includes("/api/ledger")) {
+      calls++;
+      return route.abort();
+    }
+    return route.continue();
   });
-  await page.getByRole("button", { name: "거래 기록", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "빠른 기록" });
-  try {
-    await expect(dialog.locator('[data-skeleton="new"]')).toBeVisible();
-  } finally {
-    release();
+  for (let i = 0; i < 2; i++) {
+    await open.click();
+    await expect(dialog.locator('[data-skeleton="new"]')).toHaveCount(0);
+    await dialog.getByRole("button", { name: "5", exact: true }).click();
+    await expect(dialog.getByLabel("거래 금액")).toHaveValue("5");
+    await dialog.getByRole("button", { name: "닫기" }).click();
   }
-  await expect(dialog.getByLabel("거래 금액")).toBeVisible();
+  expect(calls).toBe(0);
 });

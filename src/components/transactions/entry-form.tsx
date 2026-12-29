@@ -13,6 +13,7 @@ import { CategoryIcon } from "./category-icon";
 
 type Props = {
   item?: Transaction;
+  previewStatus?: "loading" | "error";
   today: string;
   initialDate: string;
   entries: Transaction[];
@@ -35,7 +36,7 @@ function frequentEntries(entries: Transaction[]) {
   return [...counts.values()].sort((a, b) => b.count - a.count).slice(0, 8);
 }
 
-export function EntryForm({ item, today, initialDate, entries, expenses, favorites, pending, commit, setError }: Props) {
+export function EntryForm({ previewStatus, item, today, initialDate, entries, expenses, favorites, pending, commit, setError }: Props) {
   const { daily } = usePreferences();
   const notes = useRef<HTMLDialogElement>(null);
   const [session, setSession] = useState(0);
@@ -87,7 +88,10 @@ export function EntryForm({ item, today, initialDate, entries, expenses, favorit
             원
           </label>
           <p aria-live="polite" className={"mt-2 text-sm font-medium " + (preview !== null && preview < 0 ? "text-expense" : "text-primary")}>
-            {preview === null ? income ? "수입은 월 예산에 더해지지 않아요" : "월 지출에 반영돼요" :
+            {previewStatus === "loading" && !income && date === today
+              ? <span role="status" className="mx-auto block h-5 w-40 rounded-lg bg-foreground/10 motion-safe:animate-pulse"><span className="sr-only">남은 금액 확인 중</span></span>
+              : previewStatus === "error" && !income && date === today ? "남은 금액을 확인할 수 없어요"
+              : preview === null ? income ? "수입은 월 예산에 더해지지 않아요" : "월 지출에 반영돼요" :
               (amount ? "기록하면 오늘 " : "오늘 ") + won(Math.abs(preview)) + (preview < 0 ? " 초과해요" : " 남아요")}
           </p>
         </div>
@@ -136,7 +140,8 @@ export function EntryForm({ item, today, initialDate, entries, expenses, favorit
       <div className="flex items-center justify-between"><h2>자주 쓰는 거래</h2>
         <button type="button" className="icon" aria-label="닫기" onClick={() => favorites.current?.close()}><X/></button>
       </div>
-      {!frequent.length && <p className="hint">지출을 기록하면 여기에 표시돼요.</p>}
+      {!frequent.length && <p className="hint">{previewStatus === "loading" ? "자주 쓰는 거래를 확인하고 있어요." :
+        previewStatus === "error" ? "거래를 불러오지 못했어요." : "지출을 기록하면 여기에 표시돼요."}</p>}
       {frequent.map(({ row }) => <button type="button" key={row.id} className="flex w-full items-center gap-3 rounded-xl text-left hover:bg-hover"
         onClick={() => {
           setTitle(row.title);
