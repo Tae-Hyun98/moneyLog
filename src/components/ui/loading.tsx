@@ -1,9 +1,7 @@
-import { LoaderCircle } from "lucide-react";
-
 export function LoadingStatus({ label }: { label: string }) {
-  return <div role="status" className="flex min-h-11 items-center gap-2.5 text-sm font-medium text-muted-foreground">
-    <LoaderCircle size={20} aria-hidden className="shrink-0 text-primary motion-safe:animate-spin"/>
-    {label}
+  return <div role="status" className="flex min-h-11 w-full min-w-0 items-center">
+    <span className="sr-only">{label}</span>
+    <span aria-hidden className="h-5 w-36 max-w-full rounded-full bg-foreground/10 motion-safe:animate-pulse"/>
   </div>;
 }
 
@@ -11,8 +9,8 @@ export function LoadingPanel({ compact = false, label = "가계부를 불러오�
   compact?: boolean; label?: string;
 }) {
   if (compact) return <LoadingStatus label={label}/>;
-  return <div className="space-y-4">
-    <LoadingStatus label={label}/>
+  return <div role="status">
+    <span className="sr-only">{label}</span>
     <div aria-hidden className="grid gap-6 motion-safe:animate-pulse lg:grid-cols-2">
       <div className="space-y-4">
         <div className="space-y-5 rounded-3xl bg-accent p-6">

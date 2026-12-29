@@ -17,7 +17,7 @@ export function Title({ title, month, current, today }: { title: string; month: 
   });
   return <div className="month-toolbar flex items-center justify-between gap-2 md:gap-5">
     <h1 className={home ? "max-md:sr-only" : "max-md:text-xl"}>{home ? "홈" : title}</h1>
-    {pending ? <div className="md:mr-auto"><LoadingStatus label="월별 조회 중"/></div> :
+    {pending ? <div className="flex min-w-0 w-46 justify-center px-5 md:mr-auto"><LoadingStatus label="월별 조회 중"/></div> :
     <div role="group" aria-label="월별 조회" className="flex min-w-0 items-center md:mr-auto">
       <button className="icon text-foreground disabled:cursor-not-allowed disabled:opacity-35" aria-label="이전 달" disabled={month === "0001-01"}
         onClick={() => go(moveDate(month + "-01", -1).slice(0, 7))}><ChevronLeft size={19}/></button>

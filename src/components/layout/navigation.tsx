@@ -1,17 +1,10 @@
 "use client";
 
-import Link, { useLinkStatus } from "next/link";
+import Link from "next/link";
 import { TransactionTrigger } from "@/components/transactions/trigger";
 import { usePathname, useSearchParams } from "next/navigation";
 import { monthLink, validMonth } from "@/lib/calendar";
-import { House, ReceiptText, ChartColumn, Settings, Plus, LoaderCircle, type LucideIcon } from "lucide-react";
-
-function MenuIcon({ icon: Icon, active }: { icon: LucideIcon; active: boolean }) {
-  const { pending } = useLinkStatus();
-  return pending
-    ? <LoaderCircle size={22} className="text-primary motion-safe:animate-spin" aria-hidden/>
-    : <Icon size={22} strokeWidth={active ? 2.5 : 1.9} aria-hidden/>;
-}
+import { House, ReceiptText, ChartColumn, Settings, Plus } from "lucide-react";
 
 const links = [
   ["/dashborad", "홈", House],
@@ -39,7 +32,7 @@ export function Navigation() {
       const href = validMonth(month) && url !== "/settings" ? monthLink(url, month) : url;
       return <Link key={url} href={href} aria-label={title} aria-current={active ? "page" : undefined}
         className="flex min-h-13 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-[20px] text-xs font-medium text-muted-foreground hover:bg-hover hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:font-bold aria-[current=page]:text-primary md:min-h-12 md:flex-row md:justify-start md:gap-3 md:rounded-xl md:px-4 md:text-base">
-        <MenuIcon icon={Icon} active={active}/>
+        <Icon size={22} strokeWidth={active ? 2.5 : 1.9} aria-hidden/>
         <span>{title}</span>
       </Link>;
     })}
