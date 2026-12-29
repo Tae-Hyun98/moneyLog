@@ -325,7 +325,7 @@ Next.js 16 App Router, React 19, TypeScript를 사용합니다. 화면은 서버
 
 ## 자동 검사와 배포 확인
 
-`main` 대상 PR과 `main` 푸시에는 [GitHub Actions 워크플로](.github/workflows/ci.yml)가 실행됩니다. Node.js 24에서 잠금 파일로 의존성을 설치하고 단위 테스트, 타입 검사, 데모 빌드를 순서대로 실행합니다. PR의 Checks에서 실패한 단계를 확인하고 [테스트 계획](docs/TEST_PLAN.md)에 따라 재현할 수 있습니다.
+`main` 대상 PR과 `main` 푸시에는 [GitHub Actions 워크플로](.github/workflows/ci.yml)가 실행됩니다. Node.js 24에서 잠금 파일로 의존성을 설치하고 단위 테스트, 타입 검사, 데모 빌드를 순서대로 실행합니다. 이어서 Playwright가 PC와 모바일 화면에서 예산 설정, 식비 기록, 통신비 결제와 되돌리기를 검증합니다. PR의 Checks에서 실패한 단계를 확인하고 [테스트 계획](docs/TEST_PLAN.md)에 따라 재현할 수 있습니다.
 
 CI와 Vercel은 독립적으로 실행됩니다. CI 실패가 운영 배포를 자동으로 차단하지 않으므로 병합 전에 검사 결과를 확인합니다.
 
@@ -335,7 +335,9 @@ GitHub `main` 브랜치에 푸시하면 Vercel에서 운영 배포가 시작됩�
 
 | 명령어 | 용도 |
 | --- | --- |
-| `node --test tests/*.test.mjs` | 전체 자동 테스트 실행 |
+| `node --test tests/*.test.mjs` | 단위 테스트 실행 |
+| `npx playwright install --only-shell chromium` | 브라우저 테스트용 Chromium 설치 |
+| `npm run test:e2e` | 로컬 데모 빌드 후 하루 지갑 흐름 검증 |
 | `npm run dev` | 개발 서버 실행 |
 | `node --test tests/session-cookies.test.mjs` | 자동 로그인, 갱신 및 로그아웃 쿠키 검증 |
 | `npm run typecheck` | TypeScript 타입 검사 |

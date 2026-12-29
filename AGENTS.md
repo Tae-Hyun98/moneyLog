@@ -171,7 +171,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## 10. 작업 완료 전 검증
 
-- `main` 대상 PR과 `main` 푸시에서 GitHub Actions가 Node.js 24로 단위 테스트, 타입 검사, 데모 빌드를 실행한다. CI에는 운영 환경 변수와 실제 사용자 데이터를 전달하지 않는다. Vercel 배포 결과는 따로 확인한다.
+- `main` 대상 PR과 `main` 푸시에서 GitHub Actions가 Node.js 24로 단위 테스트, 타입 검사, 데모 빌드, Playwright 검증을 실행한다. CI에는 운영 환경 변수와 실제 사용자 데이터를 전달하지 않는다. Vercel 배포 결과는 따로 확인한다.
+- 첫 예산 설정, 하루 지갑, 거래 입력, 고정비 결제 흐름을 바꾸면 `npm run test:e2e`로 PC와 모바일 데모를 확인한다. 테스트용 날짜 고정은 테스트 프로세스에서만 사용한다.
 
 - 코드 변경 후 npm run typecheck를 실행한다.
 - 빌드에 영향을 주는 변경은 npm run build로 검증한다.

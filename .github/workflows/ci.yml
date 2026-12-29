@@ -45,3 +45,11 @@ jobs:
 
       - name: 데모 빌드
         run: npm run build
+
+      - name: Chromium 설치
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: PC 및 모바일 하루 지갑 검증
+        run: npm run test:e2e
+        env:
+          WONSNAP_DEMO_BUILT: "1"

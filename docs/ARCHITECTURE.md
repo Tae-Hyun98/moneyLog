@@ -79,7 +79,7 @@ sequenceDiagram
 
 ## 운영 경로와 남은 위험
 
-[GitHub Actions](../.github/workflows/ci.yml)는 `main` 대상 PR과 `main` 푸시에서 읽기 권한으로 소스를 가져와 단위 테스트, 타입 검사, 데모 빌드를 수행한다. 운영 비밀값을 전달하지 않는다.
+[GitHub Actions](../.github/workflows/ci.yml)는 `main` 대상 PR과 `main` 푸시에서 읽기 권한으로 소스를 가져와 단위 테스트, 타입 검사, 데모 빌드를 수행한다. Playwright는 이 빌드를 로컬에서 실행해 두 화면 크기로 하루 지갑을 검증한다. 운영 비밀값을 전달하지 않는다.
 
 `main` 푸시는 CI와 별도로 Vercel 운영 배포를 시작한다. 커밋별 배포 상태와 [서비스 진입 화면](https://wonsnap.vercel.app/)을 함께 확인한다. 병합 전 필수 검사 지정, 운영 오류 추적과 자동 복구는 후속 과제다.
 
