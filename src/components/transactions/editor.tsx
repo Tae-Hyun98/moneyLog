@@ -55,7 +55,7 @@ export function Editor({ item, today, entries, expenses, initialDate, month, dem
   }
 
   return (
-    <section aria-busy={pending} className={close ? "quick-entry space-y-4" : "quick-entry surface mx-auto w-full max-w-lg space-y-4"}>
+    <section aria-busy={pending} className={`quick-entry flex flex-col gap-4${close ? "" : " surface mx-auto w-full max-w-lg"}`}>
       <div className="flex items-center gap-1">
         {editing && item
           ? <button className="icon -ml-2" type="button" aria-label="수정 취소" disabled={pending} onClick={() => { setEditing(false); setError(""); }}><ChevronLeft/></button>
