@@ -320,7 +320,11 @@ Next.js 16 App Router, React 19, TypeScript를 사용합니다. 화면은 서버
 
 공유 미리보기에는 화면별로 정해 둔 제목과 설명, [공통 이미지](public/wonsnap-share.png)를 사용합니다. [robots.txt](https://wonsnap.vercel.app/robots.txt)에서 안내하는 [사이트맵](https://wonsnap.vercel.app/sitemap.xml)에는 공개 데모 홈만 포함합니다. 검색 제외 설정은 접근 권한을 제어하지 않습니다.
 
-## 자동 배포 확인
+## 자동 검사와 배포 확인
+
+`main` 대상 PR과 `main` 푸시에는 [GitHub Actions 워크플로](.github/workflows/ci.yml)가 실행됩니다. Node.js 24에서 잠금 파일로 의존성을 설치하고 단위 테스트, 타입 검사, 데모 빌드를 순서대로 실행합니다. PR의 Checks에서 실패한 단계를 확인하고 [테스트 계획](docs/TEST_PLAN.md)에 따라 재현할 수 있습니다.
+
+CI와 Vercel은 독립적으로 실행됩니다. CI 실패가 운영 배포를 자동으로 차단하지 않으므로 병합 전에 검사 결과를 확인합니다.
 
 GitHub `main` 브랜치에 푸시하면 Vercel에서 운영 배포가 시작됩니다. GitHub의 해당 커밋에서 Vercel 상태와 배포 링크를 확인합니다. 배포가 성공하면 [운영 로그인 화면](https://wonsnap.vercel.app/login)을 열어 확인합니다.
 

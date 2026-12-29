@@ -2,7 +2,7 @@
 
 [열린 이슈](https://github.com/Tae-Hyun98/moneyLog/issues) · [새 이슈](https://github.com/Tae-Hyun98/moneyLog/issues/new/choose) · [Pull requests](https://github.com/Tae-Hyun98/moneyLog/pulls) · [요구사항](docs/REQUIREMENTS.md) · [테스트 계획](docs/TEST_PLAN.md)
 
-한 가지 문제를 이슈 하나로 정리하고, 작업 브랜치에서 수정한 뒤 PR에 검증 결과를 남긴다. `main`에 반영하면 Vercel이 운영 배포를 시작한다. 아래 기준은 수동으로 적용한다. GitHub Actions 검사와 브랜치 보호 설정은 별도 작업이다.
+한 가지 문제를 이슈 하나로 정리하고, 작업 브랜치에서 수정한 뒤 PR에 검증 결과를 남긴다. 병합 전에 [CI](.github/workflows/ci.yml) 결과와 수동 리뷰 항목을 확인한다. `main`에 반영하면 Vercel이 운영 배포를 시작한다.
 
 ## 1. 이슈 등록과 우선순위
 
@@ -67,13 +67,6 @@ git switch -c fix/42-month-toolbar
 
 병합 후 GitHub의 커밋 상태와 Vercel의 Production 배포를 대조한다. [원스냅](https://wonsnap.vercel.app/)에서 변경한 동작을 점검하고 검증 범위를 남긴다. 로그인 응답만으로 인증 이후 기능까지 정상이라고 기록하지 않는다. 배포 실패 시 실패 단계와 영향을 확인한다. 코드 복구가 필요하면 되돌림 PR을 검토하고 DB 변경은 별도 복구 계획에 따른다.
 
-## 다음 작업 예시
+## CI가 실패한 경우
 
-다음 단계에서 사용할 개발 이슈 초안이다. 실제 등록된 이슈는 아니다.
-
-**[작업] PR에서 단위 테스트와 타입 검사, 빌드 자동 실행**
-
-- 목적 — 운영 배포 전에 계산 오류와 빌드 실패를 발견한다.
-- 범위 — Node.js 24, npm 잠금 파일 기반 설치, 단위 테스트, 타입 검사, 데모 빌드.
-- 완료 기준 — 정상 PR에서 각 검사가 성공한다. 테스트 실패 시 해당 검사가 실패로 표시되며 운영 계정이나 실제 금융 데이터에 접근하지 않는다.
-- 제외 — Vercel 운영 배포 경로 변경과 브랜치 보호 정책 적용은 별도로 판단한다.
+PR의 Checks에서 최신 커밋의 ‘원스냅 검증’을 열고 처음 실패한 단계를 확인한다. 이후 생략된 단계는 통과로 기록하지 않는다. Node.js 24에서 [같은 명령](docs/TEST_PLAN.md)을 실행해 수정한 뒤 PR 브랜치에 푸시한다. 같은 PR의 이전 실행은 취소되므로 최신 실행 결과를 확인한다.

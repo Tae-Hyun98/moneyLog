@@ -13,15 +13,18 @@
 | [session-cookies.test.mjs](../tests/session-cookies.test.mjs) | 3 | 세션 쿠키, 30일 만료, 갱신 및 삭제 옵션 |
 | [transaction-csv.test.mjs](../tests/transaction-csv.test.mjs) | 2 | 한글·따옴표·줄바꿈·금액 부호, 수식으로 해석될 수 있는 텍스트 처리 |
 
-저장소 루트에서 Node.js 24와 의존성을 준비한 뒤 실행한다.
+## CI 재현
+
+Node.js 24에서 환경 파일과 Supabase 설정이 없는 별도 작업 폴더를 사용한다. `npm ci`는 기존 의존성 폴더를 교체한다.
 
 ```sh
+npm ci --no-audit --no-fund
 node --test tests/*.test.mjs
 npm run typecheck
 npm run build
 ```
 
-첫 명령은 테스트, 두 번째는 타입 검사, 세 번째는 배포용 빌드다. 각 단계의 종료 코드를 따로 확인한다. 향후 CI에서도 세 결과를 구분한다.
+[CI](../.github/workflows/ci.yml)는 각 명령을 별도 단계로 실행한다. 첫 실패에서 중단하며 이후 단계는 생략한다. 워크플로를 변경할 때는 실제 PR에서 정상 실행을 확인한다. 실패 처리는 검증용 브랜치에서 테스트 하나를 의도적으로 실패시켜 확인하고 병합 전에 복구한다.
 
 ## 요구사항별 검증 목록
 
