@@ -21,6 +21,10 @@ export function BudgetPanel({ month, currentMonth = month, spent, menu = false }
     return <p role="alert" className="text-expense">계정 예산을 불러오지 못했습니다. 새로고침해 주세요.</p>;
   }
   if (base === undefined || override === undefined) {
+    if (menu) return <button className="menu-row" disabled aria-busy="true">
+      <span><CalendarRange/></span>월 예산
+      <span className="h-4 w-20 rounded bg-foreground/10 motion-safe:animate-pulse"><span className="sr-only">금액 조회 중</span></span>
+    </button>;
     return <LoadingStatus label="예산을 불러오는 중이에요"/>;
   }
 

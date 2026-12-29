@@ -9,8 +9,10 @@ export function createLedgerClient() {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: 60_000,
-        gcTime: 5 * 60_000,
+        // 메뉴 이동과 시간 경과만으로는 재조회하지 않는다.
+        staleTime: Infinity,
+        gcTime: Infinity,
+        refetchOnMount: query => query.state.isInvalidated || query.state.status === "error",
         refetchOnWindowFocus: "always",
         refetchOnReconnect: "always",
         retry: 1,

@@ -15,7 +15,7 @@ export async function Ledger({ view, id, title, searchParams }: Props) {
   const query = await searchParams;
   const current = iso.slice(0, 7);
   const month = validMonth(query?.month) && query.month <= current ? query.month : current;
-  return <Suspense key={id ?? month} fallback={<LoadingPanel view={view} toolbar={!!title}/>}>
+  return <Suspense key={id ?? month} fallback={<LoadingPanel view={view} toolbar={!!title} past={month < current}/>}>
     <LedgerData view={view} title={title} month={month} iso={iso} id={id} date={typeof query?.date === "string" ? query.date : ""}/>
   </Suspense>;
 }

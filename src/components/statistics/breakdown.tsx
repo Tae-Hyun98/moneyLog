@@ -16,7 +16,7 @@ export function Breakdown({ breakdown, expense, month }: Pick<Totals, "breakdown
           const ratio = expense ? amount / expense * 100 : 0;
           return (
             <li key={category}>
-              <Link className="block min-h-11 rounded-xl hover:text-primary" aria-label={category + " " + won(amount) + " 내역"}
+              <Link prefetch={false} className="block min-h-11 rounded-xl hover:text-primary" aria-label={category + " " + won(amount) + " 내역"}
                 href={monthLink("/transactions", month) + "&view=month&type=expense&category=" + encodeURIComponent(category)}>
               <div className="mb-2 flex items-baseline gap-2">
                 <span className="font-medium">{category}</span>

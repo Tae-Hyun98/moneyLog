@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { TransactionTrigger } from "./trigger";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Plus, Download, Search, SlidersHorizontal } from "lucide-react";
 import { isSample } from "@/lib/demo";
 import { transactionCsv } from "@/lib/transaction-csv";
@@ -19,7 +19,6 @@ import { TransactionList } from "./list";
 type Props = { transactions: Transaction[]; today: string; month: string };
 
 export function TransactionBrowser({ transactions, today, month }: Props) {
-  const router = useRouter();
   const params = useSearchParams();
   const [query, setQuery] = useState("");
   const [downloadError, setDownloadError] = useState(false);
@@ -57,7 +56,7 @@ export function TransactionBrowser({ transactions, today, month }: Props) {
       query.set("month", next.slice(0, 7));
       query.set("date", next);
       if (view !== "달력") query.delete("view");
-      router.replace("/transactions?" + query, { scroll: false });
+      window.history.replaceState(null, "", "/transactions?" + query);
       return;
     }
     update({ date: next, view: !next ? "month" : view === "달력" ? "calendar" : "" });

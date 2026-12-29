@@ -43,6 +43,14 @@ test("같은 정보를 중복 요청하지 않고 화면 복귀 시 다른 기�
     await Promise.all([client.fetchQuery(options), client.fetchQuery(options)]);
     await client.fetchQuery(options);
     expect(requests).toBe(1);
+    // 이전 재조회 기준(1분)을 넘긴 캐시도 새 화면에서 그대로 사용한다.
+    client.setQueryData(options.queryKey, rows => rows, { updatedAt: Date.now() - 600_000 });
+    const nextScreen = new QueryObserver(client, options);
+    const leave = nextScreen.subscribe(() => {});
+    expect(nextScreen.getCurrentResult().isFetching).toBe(false);
+    await client.fetchQuery(options);
+    leave();
+    expect(requests).toBe(1);
     focusManager.setFocused(false);
     focusManager.setFocused(true);
     await expect.poll(() => client.getQueryData(options.queryKey)).toEqual([{ id: "2" }]);

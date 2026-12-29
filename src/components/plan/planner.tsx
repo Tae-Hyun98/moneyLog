@@ -5,13 +5,14 @@ import { planQuery, refreshSettings } from "@/lib/ledger-queries";
 import { BudgetOwner } from "@/components/budget/owner";
 import { useContext, useEffect, useRef, useState, type FormEvent } from "react";
 import { LoadingPanel } from "@/components/ui/loading";
+import { useMinimumLoading } from "@/components/ui/use-minimum-loading";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ChevronLeft, Plus, Pencil } from "lucide-react";
 import { savePlan } from "@/app/(dashboard)/plan/actions";
 import { AmountInput } from "@/components/ui/amount-input";
 import { Card } from "@/components/ui/card";
-import { upgradeDemoPayments } from "@/lib/demo";
+import { useDemoReady } from "@/components/transactions/use-demo-ready";
 import { won } from "@/lib/money";
 import { ExpenseDialog } from "./expense-dialog";
 import { emptyPlan, planError, planKey as demoKey, type MonthlyPlan } from "@/lib/monthly-plan";
@@ -34,28 +35,23 @@ type Props = { month: string; demo: boolean; initial: MonthlyPlan; revision: str
 export function CachedPlanner({ month }: { month: string }) {
   const owner = useContext(BudgetOwner)?.owner;
   const { data, isError, refetch } = useQuery(planQuery(owner ?? ""));
-  if (!owner) return <Planner month={month} demo initial={emptyPlan} revision={null}/>;
+  const loading = useMinimumLoading(!data && !isError, owner ? month : null);
+  if (!owner) return <DemoPlanner month={month}/>;
   if (!data && isError) return <p role="alert">급여와 고정비를 불러오지 못했어요. <button className="text-link" onClick={() => void refetch()}>다시 시도</button></p>;
-  if (!data) return <LoadingPanel view="plan"/>;
+  if (!data || loading) return <LoadingPanel view="plan"/>;
   return <PlanForm month={month} demo={false} initial={data.plan} revision={data.revision}/>;
 }
 
-function Planner(props: Props) {
-  const [local, setLocal] = useState<{ plan: MonthlyPlan; raw: string | null } | "error">();
-  useEffect(() => {
-    if (!props.demo) return;
-    try {
-      upgradeDemoPayments();
-      const raw = localStorage.getItem(demoKey);
-      const plan = raw === null ? props.initial : JSON.parse(raw);
-      setLocal(planError(plan) ? "error" : { plan, raw });
-    } catch { setLocal("error"); }
-  }, [props.demo, props.initial]);
-
-  if (!props.demo) return <PlanForm {...props}/>;
-  if (!local) return <LoadingPanel view="plan"/>;
-  if (local === "error") return <p role="alert">브라우저의 저장 데이터를 읽지 못했습니다. 기존 값은 변경하지 않았습니다.</p>;
-  return <PlanForm month={props.month} demo initial={local.plan} revision={local.raw}/>;
+function DemoPlanner({ month }: { month: string }) {
+  const ready = useDemoReady();
+  const loading = useMinimumLoading(!ready, month);
+  if (loading) return <LoadingPanel view="plan"/>;
+  try {
+    const raw = localStorage.getItem(demoKey);
+    const plan: MonthlyPlan = raw === null ? emptyPlan : JSON.parse(raw);
+    if (ready === "ready" && !planError(plan)) return <PlanForm month={month} demo initial={plan} revision={raw}/>;
+  } catch { /* 저장소 오류 시 기존 데이터를 덮어쓰지 않는다. */ }
+  return <p role="alert">브라우저의 저장 데이터를 읽지 못했습니다. 기존 값은 변경하지 않았습니다.</p>;
 }
 
 function PlanForm({ initial, demo, revision, month }: Props) {
