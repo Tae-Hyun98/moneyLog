@@ -3,7 +3,8 @@
 import { CalendarClock, ChevronRight } from "lucide-react";
 import { won } from "@/lib/money";
 import Link from "next/link";
-import { CloseTransaction } from "./trigger";
+import { CloseTransaction, OpenTransaction } from "./trigger";
+import { TransactionDialog } from "./transaction-dialog";
 import { useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { changeTransaction } from "@/app/(dashboard)/transactions/actions";
 import { Dashboard } from "@/components/dashboard/dashboard";
@@ -57,7 +58,7 @@ function DemoLedger(props: Props) {
   const raw = useSyncExternalStore<string | null | false | undefined>(subscribe, snapshot, () => undefined);
   const plan = useSyncExternalStore(subscribe, () => snapshot(planKey), () => null);
   const [error, setError] = useState("");
-  if (!ready || raw === undefined) return <LoadingPanel toolbar={!!props.title} compact={!!close || props.view === "manage"} label="거래를 불러오는 중이에요"/>;
+  if (!ready || raw === undefined) return <LoadingPanel view={props.view} toolbar={!!props.title} modal={!!close}/>;
   let demo: Demo;
   try {
     if (raw === false) throw new Error();
@@ -124,11 +125,23 @@ type ContentProps = Props & {
 };
 
 function Content(props: ContentProps) {
-  const { title, today, month } = props;
-  return <>
+  const { title, today, month, entries, rows, expenses, save } = props;
+  const open = useContext(OpenTransaction);
+  const [detailId, setDetailId] = useState<string>();
+  // 상세는 이 화면이 이미 읽은 거래만 참조한다. 저장 후 갱신된 목록도 그대로 반영한다.
+  const item = detailId ? entries.find(row => row.id === detailId) : undefined;
+  return <OpenTransaction value={target => {
+    if (target.id) setDetailId(target.id);
+    else open?.(target);
+  }}>
     {title && <Title today={today} title={title} month={month} current={today.slice(0, 7)}/>}
     <LedgerBody {...props}/>
-  </>;
+    {item && <TransactionDialog key={item.id} detail close={() => setDetailId(undefined)}>
+      <Editor item={item} entries={entries} today={today} month={item.date.slice(0, 7)}
+        initialDate={item.date} expenses={expenses} demo={rows === null} save={save}
+        loadOnEdit={rows !== null && (!expenses || !today.startsWith(month))}/>
+    </TransactionDialog>}
+  </OpenTransaction>;
 }
 
 function LedgerBody({ view, today, month, date, entries, id, save, rows, expenses }: ContentProps) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
 import { LoadingToolbar } from "@/components/ui/loading";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -9,11 +9,20 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export function Title({ title, month, current, today }: { title: string; month: string; current: string; today: string }) {
   const path = usePathname();
+  const params = useSearchParams();
   const home = title === "대시보드";
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const go = (next: string) => startTransition(() => {
-    router.push(next === current ? path : monthLink(path, next), { scroll: false });
+    let href = next === current ? path : monthLink(path, next);
+    if (path === "/transactions") {
+      const query = new URLSearchParams(params);
+      query.delete("date");
+      if (next === current) query.delete("month");
+      else query.set("month", next);
+      href = query.size ? path + "?" + query : path;
+    }
+    router.push(href, { scroll: false });
   });
   if (pending) return <LoadingToolbar/>;
   return <div className="month-toolbar flex items-center justify-between gap-2 md:gap-5">

@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Plus, Download, Search, SlidersHorizontal } from "lucide-react";
 import { isSample } from "@/lib/demo";
 import { transactionCsv } from "@/lib/transaction-csv";
-import { calendarMonth, monthLink } from "@/lib/calendar";
+import { calendarMonth } from "@/lib/calendar";
 import type { Transaction } from "@/types/transaction";
 import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -53,7 +53,11 @@ export function TransactionBrowser({ transactions, today, month }: Props) {
 
   function setDate(next: string) {
     if (next && !next.startsWith(month)) {
-      router.replace(monthLink("/transactions", next.slice(0, 7)) + "&date=" + next, { scroll: false });
+      const query = new URLSearchParams(params);
+      query.set("month", next.slice(0, 7));
+      query.set("date", next);
+      if (view !== "달력") query.delete("view");
+      router.replace("/transactions?" + query, { scroll: false });
       return;
     }
     update({ date: next, view: !next ? "month" : view === "달력" ? "calendar" : "" });
@@ -92,7 +96,7 @@ export function TransactionBrowser({ transactions, today, month }: Props) {
         <Search size={18} aria-hidden className="pointer-events-none absolute left-3 top-3.5 text-muted-foreground"/>
         <Input className="pl-10" type="search" aria-label="거래명·메모 검색" placeholder="거래명·메모 검색"
           value={query} onChange={e => {
-            if (!picked && !query && e.target.value) setView("월 전체");
+            if (!mode && !picked && !query && e.target.value) setView("월 전체");
             setQuery(e.target.value);
           }}/>
       </div>
