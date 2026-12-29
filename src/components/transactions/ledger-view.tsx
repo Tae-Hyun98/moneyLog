@@ -13,6 +13,7 @@ import { dashboardMetrics } from "@/lib/dashboard";
 import { Statistics } from "@/components/statistics/statistics";
 import { Card } from "@/components/ui/card";
 import { LoadingPanel } from "@/components/ui/loading";
+import { Title } from "@/components/layout/title";
 import { demoKey, isSample, readDemo, upgradeDemoPayments, type Demo } from "@/lib/demo";
 import { summarize } from "@/lib/ledger";
 import type { Transaction } from "@/types/transaction";
@@ -20,7 +21,7 @@ import { TransactionBrowser } from "./browser";
 import { Editor } from "./editor";
 
 export type Screen = "dashboard" | "statistics" | "list" | "edit" | "new" | "scheduled" | "manage";
-type Props = { view: Screen; today: string; month: string; date: string; rows: Transaction[] | null; id?: string; expenses: FixedExpense[] | null };
+type Props = { view: Screen; title?: string; today: string; month: string; date: string; rows: Transaction[] | null; id?: string; expenses: FixedExpense[] | null };
 
 function subscribe(refresh: () => void) {
   window.addEventListener("storage", refresh);
@@ -56,7 +57,7 @@ function DemoLedger(props: Props) {
   const raw = useSyncExternalStore<string | null | false | undefined>(subscribe, snapshot, () => undefined);
   const plan = useSyncExternalStore(subscribe, () => snapshot(planKey), () => null);
   const [error, setError] = useState("");
-  if (!ready || raw === undefined) return <LoadingPanel compact={!!close || props.view === "manage"} label="거래를 불러오는 중이에요"/>;
+  if (!ready || raw === undefined) return <LoadingPanel toolbar={!!props.title} compact={!!close || props.view === "manage"} label="거래를 불러오는 중이에요"/>;
   let demo: Demo;
   try {
     if (raw === false) throw new Error();
@@ -118,9 +119,19 @@ function DemoLedger(props: Props) {
   </>;
 }
 
-function Content({ view, today, month, date, entries, id, save, rows, expenses }: Props & {
+type ContentProps = Props & {
   entries: Transaction[]; save: typeof changeTransaction;
-}) {
+};
+
+function Content(props: ContentProps) {
+  const { title, today, month } = props;
+  return <>
+    {title && <Title today={today} title={title} month={month} current={today.slice(0, 7)}/>}
+    <LedgerBody {...props}/>
+  </>;
+}
+
+function LedgerBody({ view, today, month, date, entries, id, save, rows, expenses }: ContentProps) {
   const close = useContext(CloseTransaction);
   if (view === "manage") return <Link className="menu-row" href="/scheduled">
     <span className="bg-violet-500/10 text-violet-600 dark:text-violet-300"><CalendarClock/></span>

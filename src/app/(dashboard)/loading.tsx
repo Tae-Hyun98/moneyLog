@@ -1,5 +1,5 @@
 import { LoadingPanel } from "@/components/ui/loading";
 
 export default function Loading() {
-  return <LoadingPanel/>;
+  return <LoadingPanel toolbar/>;
 }
