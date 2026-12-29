@@ -64,12 +64,12 @@ export function Dashboard({ demo, today, rows, expenses, totals }: Props) {
       <section className="surface">
         <div className="flex items-center justify-between">
           <h2>오늘 지출</h2>
-          <Link className="text-link flex items-center text-sm" href={listUrl + "&type=expense&date=" + today}>전체 보기<ChevronRight size={16}/></Link>
+          <Link prefetch={false} className="text-link flex items-center text-sm" href={listUrl + "&type=expense&date=" + today}>전체 보기<ChevronRight size={16}/></Link>
         </div>
         <TransactionList today={today} rows={rows.filter(t => t.date === today && t.amount < 0).slice(0, 3)} empty="첫 지출을 기록해 보세요."/>
       </section>
       <section className="surface border-t pt-3 md:pt-6 lg:col-span-2">
-        <Link href={monthLink("/dashborad", month) + "&summary=1"} className="menu-row">
+        <Link prefetch={false} href={monthLink("/dashborad", month) + "&summary=1"} className="menu-row">
           <span><Wallet/></span>
           <div className="min-w-0 flex-1">이번 달 생활비
             <p className="hint mt-0.5 font-normal">{available !== null && available < 0 ? "결제 예정액 포함 부족액" : "결제 예정액을 뺀 잔액"}</p>
@@ -107,7 +107,7 @@ export function Dashboard({ demo, today, rows, expenses, totals }: Props) {
     <section className="surface">
       <div className="mb-1 flex items-center justify-between">
         <h2>{Number(month.slice(-2))}월 최근 거래</h2>
-        <Link className="text-link text-sm" href={listUrl + "&view=month"}>전체 보기</Link>
+        <Link prefetch={false} className="text-link text-sm" href={listUrl + "&view=month"}>전체 보기</Link>
       </div>
       <TransactionList today={today} rows={recent}/>
     </section>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
+import { validMonth } from "@/lib/calendar";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { BudgetOwner } from "@/components/budget/owner";
 import { periods, transactionsQuery, updateTransactions } from "@/lib/ledger-queries";
@@ -16,9 +18,11 @@ import { Schedule } from "@/components/dashboard/outlook";
 import { dashboardMetrics } from "@/lib/dashboard";
 import { Statistics } from "@/components/statistics/statistics";
 import { Card } from "@/components/ui/card";
-import { LoadingPanel } from "@/components/ui/loading";
+import { LoadingPanel, LoadingToolbar } from "@/components/ui/loading";
+import { useMinimumLoading } from "@/components/ui/use-minimum-loading";
 import { Title } from "@/components/layout/title";
-import { demoKey, isSample, readDemo, upgradeDemoPayments, type Demo } from "@/lib/demo";
+import { demoKey, isSample, readDemo, type Demo } from "@/lib/demo";
+import { useDemoReady } from "./use-demo-ready";
 import { summarize } from "@/lib/ledger";
 import type { SaveTransaction, Transaction } from "@/types/transaction";
 import { TransactionBrowser } from "./browser";
@@ -46,6 +50,17 @@ function snapshot(key = demoKey) {
 type ViewProps = Omit<Props, "rows" | "expenses">;
 
 export function CachedLedger(props: ViewProps) {
+  return props.title ? <MonthlyLedger {...props}/> : <LedgerSource {...props}/>;
+}
+
+function MonthlyLedger(props: ViewProps) {
+  const selected = useSearchParams().get("month");
+  const current = props.today.slice(0, 7);
+  const month = validMonth(selected) && selected <= current ? selected : current;
+  return <LedgerSource {...props} month={month}/>;
+}
+
+function LedgerSource(props: ViewProps) {
   const account = useContext(BudgetOwner);
   if (!account) return <DemoLedger {...props} rows={null} expenses={null}/>;
   return <AccountLedger {...props} account={account}/>;
@@ -56,20 +71,31 @@ function AccountLedger({ account, ...props }: ViewProps & {
 }) {
   const { view, today, month } = props;
   const current = today.slice(0, 7);
-  const ends = periods(current, view === "new" ? current : month, view === "statistics");
+  const needsRows = view !== "manage" || !!account.expenses?.length;
+  const ends = needsRows ? periods(current, view === "new" ? current : month, view === "statistics") : [];
   const results = useQueries({ queries: ends.map(end => transactionsQuery(account.owner, end)) });
   const missing = results.some(result => !result.data);
   const failed = results.some(result => result.isError);
-  if (view !== "new" && missing && failed) return <Card role="alert">
+  const waitingForSettings = account.values === "loading" && (view === "dashboard" || view === "scheduled");
+  const loading = useMinimumLoading(missing || waitingForSettings,
+    view === "new" || view === "manage" ? null : view + month);
+  const [initialized, setInitialized] = useState(!loading);
+  useEffect(() => {
+    if (!loading || failed) setInitialized(true);
+  }, [loading, failed]);
+  const toolbar = props.title && (initialized || !loading || failed
+    ? <Title title={props.title} month={month} current={current} today={today}/>
+    : <LoadingToolbar home={view === "dashboard"}/>);
+  if (view === "manage" && (missing || account.values === "loading")) return <ScheduleLink/>;
+  if (view !== "new" && missing && failed) return <>{toolbar}<Card role="alert">
     거래를 불러오지 못했습니다. <button className="text-link" onClick={() => {
       for (const result of results) if (result.isError) void result.refetch();
     }}>다시 시도</button>
-  </Card>;
-  if (view !== "new" && (missing || account.values === "loading")) {
-    return <LoadingPanel view={view} toolbar={!!props.title}/>;
-  }
+  </Card></>;
+  if (loading) return <>{toolbar}<LoadingPanel view={view} past={month < current}/></>;
   const rows = results.length === 1 ? results[0].data ?? [] : results.flatMap(result => result.data ?? []);
   return <>
+    {toolbar}
     {failed && view !== "new" && <p role="alert">동기화하지 못해 이전 거래를 표시하고 있어요.</p>}
     <LedgerView {...props} rows={rows} expenses={missing ? null : account.expenses}
       previewStatus={failed ? "error" : missing || account.values === "loading" ? "loading" : undefined}/>
@@ -95,18 +121,16 @@ export function LedgerView(props: Props) {
 
 function DemoLedger(props: Props) {
   const close = useContext(CloseTransaction);
-  const [ready, setReady] = useState(!!close);
-  useEffect(() => {
-    try {
-      upgradeDemoPayments();
-      window.dispatchEvent(new Event(planKey));
-    } catch { /* 기존 거래는 계속 조회할 수 있습니다. */ }
-    setReady(true);
-  }, []);
+  const ready = useDemoReady();
   const raw = useSyncExternalStore<string | null | false | undefined>(subscribe, snapshot, () => undefined);
   const plan = useSyncExternalStore(subscribe, () => snapshot(planKey), () => null);
   const [error, setError] = useState("");
-  if (!ready || raw === undefined) return <LoadingPanel view={props.view} toolbar={!!props.title} modal={!!close}/>;
+  const pending = (!ready && !close) || raw === undefined;
+  const loading = useMinimumLoading(pending,
+    close || props.view === "new" || props.view === "manage" ? null : props.view + props.month);
+  if (pending && props.view === "manage") return <ScheduleLink/>;
+  if (pending || loading) return <LoadingPanel view={props.view} toolbar={!!props.title} modal={!!close}
+    past={props.month < props.today.slice(0, 7)}/>;
   let demo: Demo;
   try {
     if (raw === false) throw new Error();
@@ -153,6 +177,7 @@ function DemoLedger(props: Props) {
     if (plan !== false && !expenseError(items)) expenses = items;
   } catch { /* 고정비를 읽지 못해도 거래 내역은 표시합니다. */ }
   return <>
+    {props.title && <Title today={props.today} title={props.title} month={props.month} current={props.today.slice(0, 7)}/>}
     <Content {...props} expenses={expenses} entries={entries} save={save}/>
     {props.view !== "manage" && props.view !== "edit" && props.view !== "new" && (
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
@@ -173,7 +198,7 @@ type ContentProps = Props & {
 };
 
 function Content(props: ContentProps) {
-  const { title, today, month, entries, rows, expenses, save } = props;
+  const { today, month, entries, rows, expenses, save } = props;
   const open = useContext(OpenTransaction);
   const [detailId, setDetailId] = useState<string>();
   // 상세는 이 화면이 이미 읽은 거래만 참조한다. 저장 후 갱신된 목록도 그대로 반영한다.
@@ -182,8 +207,7 @@ function Content(props: ContentProps) {
     if (target.id) setDetailId(target.id);
     else open?.(target);
   }}>
-    {title && <Title today={today} title={title} month={month} current={today.slice(0, 7)}/>}
-    <LedgerBody {...props}/>
+    <LedgerBody key={props.view === "statistics" ? "statistics" : month} {...props}/>
     {item && <TransactionDialog key={item.id} detail close={() => setDetailId(undefined)}>
       <Editor item={item} entries={entries} today={today} month={item.date.slice(0, 7)}
         initialDate={item.date} expenses={expenses} demo={rows === null} save={save}
@@ -192,13 +216,17 @@ function Content(props: ContentProps) {
   </OpenTransaction>;
 }
 
-function LedgerBody({ previewStatus, view, today, month, date, entries, id, save, rows, expenses }: ContentProps) {
-  const close = useContext(CloseTransaction);
-  if (view === "manage") return <Link className="menu-row" href="/scheduled">
+function ScheduleLink({ reserved }: { reserved?: number }) {
+  return <Link className="menu-row" href="/scheduled">
     <span className="bg-violet-500/10 text-violet-600 dark:text-violet-300"><CalendarClock/></span>
     <div className="min-w-0 flex-1">월 고정지출<p className="hint text-xs font-normal">고정비와 한 번만 쓸 돈</p></div>
-    <span className="hint flex max-w-[45%] items-center gap-1 break-all">{expenses ? won(dashboardMetrics(entries, expenses, today, null).reserved) : "일정 보기"}<ChevronRight className="shrink-0"/></span>
+    <span className="hint flex max-w-[45%] items-center gap-1 break-all">{reserved === undefined ? "일정 보기" : won(reserved)}<ChevronRight className="shrink-0"/></span>
   </Link>;
+}
+
+function LedgerBody({ previewStatus, view, today, month, date, entries, id, save, rows, expenses }: ContentProps) {
+  const close = useContext(CloseTransaction);
+  if (view === "manage") return <ScheduleLink reserved={expenses ? dashboardMetrics(entries, expenses, today, null).reserved : undefined}/>;
   if (view === "scheduled") return expenses
     ? <Schedule metrics={dashboardMetrics(entries, expenses, today, null)} expense={summarize(entries, today).expense} today={today} save={save}/>
     : <p role="alert">일정을 불러오지 못했습니다. 다시 시도해 주세요.</p>;

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CloseTransaction } from "./trigger";
 import { useContext, useRef, useState } from "react";
-import { ChevronLeft, Trash2, X } from "lucide-react";
+import { ChevronLeft, LoaderCircle, Trash2, X } from "lucide-react";
 import { SignedAmount } from "@/components/ui/signed-amount";
 import { isSample } from "@/lib/demo";
 import { won } from "@/lib/money";
@@ -13,7 +13,6 @@ import type { SaveTransaction, Transaction } from "@/types/transaction";
 import { CategoryIcon } from "./category-icon";
 import { EntryForm } from "./entry-form";
 import { editorData } from "@/app/(dashboard)/transactions/editor-data";
-import { EditorSkeleton } from "@/components/ui/loading";
 
 type Props = {
   item?: Transaction;
@@ -84,13 +83,8 @@ export function Editor({ item, today, entries, expenses, initialDate, month, dem
     setPending(false);
   }
 
-  if (loading) return <div className="relative">
-    <EditorSkeleton detail={false}/>
-    {close && <button className="icon absolute top-0 right-0" aria-label="닫기" onClick={close}><X/></button>}
-  </div>;
-
   return (
-    <section aria-busy={pending} className={`quick-entry flex flex-col gap-4${close ? "" : " surface mx-auto w-full max-w-lg"}`}>
+    <section aria-busy={pending || loading} className={`quick-entry flex flex-col gap-4${close ? "" : " surface mx-auto w-full max-w-lg"}`}>
       <div className="flex items-center gap-1">
         {editing && item
           ? <button className="icon -ml-2" type="button" aria-label="수정 취소" disabled={pending} onClick={() => { setEditing(false); setError(""); }}><ChevronLeft/></button>
@@ -110,8 +104,10 @@ export function Editor({ item, today, entries, expenses, initialDate, month, dem
           {[["거래일", item.date.replaceAll("-", ".")], ["구분", item.amount > 0 ? "수입" : "지출"], ["카테고리", item.category], ["메모", item.memo || "없음"]].map(([label, value]) =>
             <div key={label} className="flex justify-between gap-6"><dt className="shrink-0 text-muted-foreground">{label}</dt><dd className="break-all text-right font-medium">{value}</dd></div>)}
         </dl>
-        <button disabled={pending} className="action min-h-13 w-full" onClick={startEditing}>거래 수정</button>
-        <button disabled={pending} className="flex min-h-11 w-full items-center justify-center gap-2 text-expense"
+        <button disabled={pending || loading} className="action min-h-13 w-full" onClick={startEditing}>
+          {loading ? <><LoaderCircle aria-hidden size={18} className="motion-safe:animate-spin"/>수정 정보 확인 중</> : "거래 수정"}
+        </button>
+        <button disabled={pending || loading} className="flex min-h-11 w-full items-center justify-center gap-2 text-expense"
           onClick={() => dialog.current?.showModal()}><Trash2 size={17}/>거래 삭제</button>
       </> : <EntryForm item={item} today={context?.today ?? today} initialDate={initialDate || (month < today.slice(0, 7) ? month + "-01" : today)}
         previewStatus={previewStatus} favorites={favorites} entries={context?.rows ?? entries} expenses={context ? context.expenses : expenses} pending={pending} commit={commit} setError={setError}/>}
