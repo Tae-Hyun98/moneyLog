@@ -36,6 +36,14 @@
 | [테스트 계획](docs/TEST_PLAN.md) | 자동 테스트 범위와 후속 검증 시나리오 |
 | [문제 해결 기록](docs/TROUBLESHOOTING.md) | 사용자 불편과 계산·동시 변경 문제의 해결 과정 |
 
+## GitHub 작업 관리
+
+[작업 및 코드 리뷰 가이드](CONTRIBUTING.md)에서 우선순위, 브랜치 이름, 검증 기준과 배포 확인 절차를 확인할 수 있습니다.
+
+1. [이슈 목록](https://github.com/Tae-Hyun98/moneyLog/issues)에서 중복을 확인한 뒤 버그 신고, 기능 제안, 개발 작업 중 알맞은 양식을 선택합니다.
+2. 작업 브랜치에서 변경하고 [PR 양식](.github/PULL_REQUEST_TEMPLATE.md)에 관련 이슈와 실제 검증 결과를 남깁니다.
+3. 변경 파일을 검토한 뒤 `main`에 병합하고 해당 커밋의 Vercel 자동 배포 결과를 확인합니다.
+
 ## 빠른 시작
 
 개발 환경은 Node.js 24와 npm을 기준으로 구성했습니다. 별도 환경 변수나 Supabase 계정 없이 실행할 수 있습니다.
