@@ -314,11 +314,14 @@ Next.js 16 App Router, React 19, TypeScript를 사용합니다. 화면은 서버
 
 | 화면 | 검색 및 공유 설정 |
 | --- | --- |
-| 공개 데모 홈 | `/`, `/dashboard`, `/dashborad`와 월별 조회 주소의 대표 URL을 [원스냅 홈](https://wonsnap.vercel.app/)으로 통일합니다. |
+| 운영 홈페이지 | 로그아웃한 방문자에게 [원스냅 소개](https://wonsnap.vercel.app/)를 제공합니다. 제목, 설명, 공유 이미지, 대표 URL과 WebSite 구조화 데이터를 포함합니다. |
+| 개인 홈과 데모 | 로그인한 사용자의 `/`, `/dashboard`, `/dashborad` 및 데모와 미리보기 환경은 `noindex`로 유지합니다. |
 | 거래 내역, 통계, 급여·고정비, 설정, 인증 | 검색 결과에서 제외하도록 `noindex`를 지정합니다. |
 | 거래 수정 | 대표 URL과 공유용 URL에 거래 ID를 넣지 않고 거래 내역 주소를 사용합니다. |
 
-공유 미리보기에는 화면별로 정해 둔 제목과 설명, [공통 이미지](public/wonsnap-share.png)를 사용합니다. [robots.txt](https://wonsnap.vercel.app/robots.txt)에서 안내하는 [사이트맵](https://wonsnap.vercel.app/sitemap.xml)에는 공개 데모 홈만 포함합니다. 검색 제외 설정은 접근 권한을 제어하지 않습니다.
+공유 미리보기에는 화면별 제목과 설명, [공통 이미지](public/wonsnap-share.png)를 사용합니다. [robots.txt](https://wonsnap.vercel.app/robots.txt)에서 안내하는 [사이트맵](https://wonsnap.vercel.app/sitemap.xml)에는 운영 홈페이지 한 곳만 포함합니다. 개인 화면의 접근 권한은 서버에서 검사합니다.
+
+검색 도구에서 HTML 태그로 소유권을 확인할 경우 Vercel Production에 `GOOGLE_SITE_VERIFICATION`과 `NAVER_SITE_VERIFICATION`을 각각 설정합니다. 발급된 태그의 `content` 값만 넣고 재배포한 뒤 해당 도구에서 소유 확인과 사이트맵 제출을 진행합니다.
 
 ## 자동 검사와 배포 확인
 
