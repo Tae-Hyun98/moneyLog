@@ -1,5 +1,1 @@
-import { LoadingPanel } from "@/components/ui/loading";
-
-export default function Loading() {
-  return <LoadingPanel toolbar/>;
-}
+export { RouteLoading as default } from "@/components/ui/route-loading";

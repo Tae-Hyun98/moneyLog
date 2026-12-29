@@ -12,6 +12,8 @@ import type { Transaction } from "@/types/transaction";
 import type { changeTransaction } from "@/app/(dashboard)/transactions/actions";
 import { CategoryIcon } from "./category-icon";
 import { EntryForm } from "./entry-form";
+import { editorData } from "@/app/(dashboard)/transactions/editor-data";
+import { EditorSkeleton } from "@/components/ui/loading";
 
 type Props = {
   item?: Transaction;
@@ -21,10 +23,11 @@ type Props = {
   initialDate: string;
   month: string;
   demo: boolean;
+  loadOnEdit?: boolean;
   save: typeof changeTransaction;
 };
 
-export function Editor({ item, today, entries, expenses, initialDate, month, demo, save }: Props) {
+export function Editor({ item, today, entries, expenses, initialDate, month, demo, save, loadOnEdit }: Props) {
   const close = useContext(CloseTransaction);
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -32,6 +35,32 @@ export function Editor({ item, today, entries, expenses, initialDate, month, dem
   const [editing, setEditing] = useState(!item);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [context, setContext] = useState<Awaited<ReturnType<typeof editorData>>>();
+  const [loading, setLoading] = useState(false);
+
+  async function startEditing() {
+    if (item && loadOnEdit && !context) {
+      setLoading(true);
+      setError("");
+      try {
+        const data = await editorData(item.id, month);
+        const fresh = data.rows?.find(row => row.id === item.id);
+        if (!fresh || fresh.amount !== item.amount || fresh.date !== item.date ||
+          fresh.category !== item.category || fresh.title !== item.title || fresh.memo !== item.memo ||
+          fresh.fixed_expense_id !== item.fixed_expense_id) {
+          setError("거래가 변경되었거나 삭제됐어요. 목록을 새로고침한 후 다시 확인해 주세요.");
+          return;
+        }
+        setContext(data);
+      } catch {
+        setError("수정 정보를 불러오지 못했어요. 다시 시도해 주세요.");
+        return;
+      } finally {
+        setLoading(false);
+      }
+    }
+    setEditing(true);
+  }
 
   async function commit(entry: Omit<Transaction, "id"> | null) {
     if (pending) return;
@@ -54,6 +83,11 @@ export function Editor({ item, today, entries, expenses, initialDate, month, dem
     setPending(false);
   }
 
+  if (loading) return <div className="relative">
+    <EditorSkeleton detail={false}/>
+    {close && <button className="icon absolute top-0 right-0" aria-label="닫기" onClick={close}><X/></button>}
+  </div>;
+
   return (
     <section aria-busy={pending} className={`quick-entry flex flex-col gap-4${close ? "" : " surface mx-auto w-full max-w-lg"}`}>
       <div className="flex items-center gap-1">
@@ -75,11 +109,11 @@ export function Editor({ item, today, entries, expenses, initialDate, month, dem
           {[["거래일", item.date.replaceAll("-", ".")], ["구분", item.amount > 0 ? "수입" : "지출"], ["카테고리", item.category], ["메모", item.memo || "없음"]].map(([label, value]) =>
             <div key={label} className="flex justify-between gap-6"><dt className="shrink-0 text-muted-foreground">{label}</dt><dd className="break-all text-right font-medium">{value}</dd></div>)}
         </dl>
-        <button disabled={pending} className="action min-h-13 w-full" onClick={() => setEditing(true)}>거래 수정</button>
+        <button disabled={pending} className="action min-h-13 w-full" onClick={startEditing}>거래 수정</button>
         <button disabled={pending} className="flex min-h-11 w-full items-center justify-center gap-2 text-expense"
           onClick={() => dialog.current?.showModal()}><Trash2 size={17}/>거래 삭제</button>
-      </> : <EntryForm item={item} today={today} initialDate={initialDate || (month < today.slice(0, 7) ? month + "-01" : today)}
-        favorites={favorites} entries={entries} expenses={expenses} pending={pending} commit={commit} setError={setError}/>}
+      </> : <EntryForm item={item} today={context?.today ?? today} initialDate={initialDate || (month < today.slice(0, 7) ? month + "-01" : today)}
+        favorites={favorites} entries={context?.rows ?? entries} expenses={context ? context.expenses : expenses} pending={pending} commit={commit} setError={setError}/>}
       {error && <p role="alert" className="text-expense">{error}</p>}
       {demo && <p className="hint text-center">{item && isSample(item.id) ? "예시 거래입니다. 수정해도 예시로 구분됩니다." : "이 브라우저에만 저장됩니다."}</p>}
       {item && (

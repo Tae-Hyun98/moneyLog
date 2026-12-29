@@ -16,16 +16,16 @@ export async function Ledger({ view, id, title, searchParams }: Props) {
   const query = await searchParams;
   const current = iso.slice(0, 7);
   const month = validMonth(query?.month) && query.month <= current ? query.month : current;
-  if (view === "new" || view === "edit") {
-    const data = await editorData(id, month, typeof query?.date === "string" ? query.date : "");
-    return <LedgerView key={month} view={view} {...data}/>;
-  }
-  return <Suspense key={month} fallback={<LoadingPanel toolbar={!!title} compact={view === "manage"}/>}>
-    <LedgerData view={view} title={title} month={month} iso={iso} id={id}/>
+  return <Suspense key={id ?? month} fallback={<LoadingPanel view={view} toolbar={!!title}/>}>
+    <LedgerData view={view} title={title} month={month} iso={iso} id={id} date={typeof query?.date === "string" ? query.date : ""}/>
   </Suspense>;
 }
 
-async function LedgerData({ view, month, iso, id, title }: Pick<Props, "view" | "id" | "title"> & { month: string; iso: string }) {
+async function LedgerData({ view, month, iso, id, title, date }: Pick<Props, "view" | "id" | "title"> & { month: string; iso: string; date: string }) {
+  if (view === "new" || view === "edit") {
+    const data = await editorData(id, month, date);
+    return <LedgerView view={view} {...data}/>;
+  }
   const current = iso.slice(0, 7);
   const schedule = view === "scheduled" || view === "manage";
   const scope = view === "statistics" ? "statistics" : view === "dashboard" && month === current ? "dashboard" : "list";

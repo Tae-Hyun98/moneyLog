@@ -189,8 +189,8 @@ dialog.transaction-modal {
     border-radius: 24px 24px 0 0;
     padding-bottom: calc(1rem + env(safe-area-inset-bottom));
   }
-  body:has(.app-content .quick-entry) .app-navigation, body:has(.app-content .quick-entry) .app-head { display: none; }
-  body:has(.app-content .quick-entry) .app-content { padding-block: 10px calc(16px + env(safe-area-inset-bottom)); }
+  body:has(.app-content .quick-entry:not(dialog *)) .app-navigation, body:has(.app-content .quick-entry:not(dialog *)) .app-head { display: none; }
+  body:has(.app-content .quick-entry:not(dialog *)) .app-content { padding-block: 10px calc(16px + env(safe-area-inset-bottom)); }
 }
 @media (width < 48rem) and (height < 780px) {
   .quick-entry form > fieldset { gap: 12px; }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { LoadingStatus } from "@/components/ui/loading";
+import { LoadingPanel } from "@/components/ui/loading";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ChevronLeft, Plus, Pencil } from "lucide-react";
@@ -41,7 +41,7 @@ export function Planner(props: Props) {
   }, [props.demo, props.initial]);
 
   if (!props.demo) return <PlanForm {...props}/>;
-  if (!local) return <LoadingStatus label="급여와 고정비를 불러오는 중이에요"/>;
+  if (!local) return <LoadingPanel view="plan"/>;
   if (local === "error") return <p role="alert">브라우저의 저장 데이터를 읽지 못했습니다. 기존 값은 변경하지 않았습니다.</p>;
   return <PlanForm month={props.month} demo initial={local.plan} revision={local.raw}/>;
 }
