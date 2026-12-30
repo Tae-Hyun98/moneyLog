@@ -1,7 +1,6 @@
 import { validMonth } from "@/lib/calendar";
 import { emptyPlan, planError } from "@/lib/monthly-plan";
-import { loadBudgets } from "@/lib/supabase/budgets";
-import { loadFixedExpenses } from "@/lib/supabase/fixed-expenses";
+import { loadSettings } from "@/lib/supabase/ledger-start";
 import { authClient, currentUser } from "@/lib/supabase/server";
 import { loadTransactions } from "@/lib/supabase/transactions";
 import { getToday } from "@/lib/today";
@@ -31,6 +30,5 @@ export async function GET(request: Request) {
     if (error || (data && planError(data))) return new Response(null, { status: 503, headers });
     return Response.json({ owner, plan: data ?? emptyPlan, revision: data?.revision ?? null }, { headers });
   }
-  const [budget, expenses] = await Promise.all([loadBudgets(owner), loadFixedExpenses(user)]);
-  return Response.json({ owner, budget, expenses, preferences: user.preferences }, { headers });
+  return Response.json(await loadSettings(user), { headers });
 }

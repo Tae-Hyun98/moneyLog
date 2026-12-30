@@ -55,7 +55,7 @@ function snapshot(key = demoKey) {
   catch { return false; }
 }
 
-type ViewProps = Omit<Props, "rows" | "expenses">;
+type ViewProps = Omit<Props, "rows" | "expenses"> & { initial?: import("@/lib/ledger-queries").InitialPeriod };
 
 export function CachedLedger(props: ViewProps) {
   return props.title ? <MonthlyLedger {...props}/> : <LedgerSource {...props}/>;
@@ -88,7 +88,7 @@ function AccountLedger({ account, ...props }: ViewProps & {
   const current = today.slice(0, 7);
   const needsRows = view !== "manage" || !!account.expenses?.some(item => !item.month || item.month === current);
   const ends = needsRows ? periods(current, view === "new" ? current : month, view === "statistics") : [];
-  const results = useQueries({ queries: ends.map(end => transactionsQuery(account.owner, end)) });
+  const results = useQueries({ queries: ends.map(end => transactionsQuery(account.owner, end, props.initial)) });
   const missing = results.some(result => !result.data);
   const failed = results.some(result => result.isError);
   const waitingForSettings = account.values === "loading" && (view === "dashboard" || view === "scheduled");

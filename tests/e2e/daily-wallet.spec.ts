@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("첫 예산부터 지출 저장, 고정비 결제와 되돌리기까지 잔액을 유지한다", async ({ page, baseURL }) => {
   const button = (name: string) => page.getByRole("button", { name, exact: true });
-  const wallet = button("오늘 더 쓸 수 있는 돈 계산 방법");
+  const wallet = page.getByRole("button", { name: /오늘 더 쓸 수 있는 돈.*원.*계산 방법/ });
   const scheduled = page.getByRole("link", { name: /월 고정지출.*(통신비|모두 결제)/ });
   const living = page.getByRole("link", { name: /이번 달 생활비/ });
   const food = page.getByRole("listitem").filter({ hasText: "식비" });

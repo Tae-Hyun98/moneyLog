@@ -109,15 +109,16 @@ export function DatePicker({ label, today, value, onChange, mode = "day", filter
     event.preventDefault();
   }
 
+  const display = monthly ? value.slice(0, 4) + "년 " + Number(value.slice(5)) + "월" : value.replaceAll("-", ".") || "전체 날짜";
   return <div className="grid min-w-0 gap-2">
     <label htmlFor={id} className={filter || hideLabel ? "sr-only" : undefined}>{label}</label>
     {name && <input type="hidden" name={name} value={value}/>}
     <button ref={trigger} id={id} type="button" popoverTarget={id + "-panel"}
       aria-controls={id + "-panel"} aria-expanded={open} aria-haspopup="dialog"
-      aria-label={label + (value ? " " + value : "")}
+      aria-label={label + " " + display}
       className="date-trigger flex items-center justify-between gap-1.5 text-left disabled:opacity-60">
       <span className={cn("truncate", filter && "text-sm", !value && "text-muted-foreground")}>
-        {monthly ? value.slice(0, 4) + "년 " + Number(value.slice(5)) + "월" : value.replaceAll("-", ".") || "전체 날짜"}
+        {display}
       </span>
       <CalendarDays size={17} aria-hidden className={cn("shrink-0", open ? "text-primary" : "text-muted-foreground")}/>
     </button>
