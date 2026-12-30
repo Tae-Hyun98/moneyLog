@@ -27,5 +27,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon\\.ico$|manifest\\.webmanifest$|robots\\.txt$|sitemap\\.xml$|wonsnap-share\\.png$|(?:moneylog|wonsnap)-(?:180|192|512)\\.png$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon\\.ico$|manifest\\.webmanifest$|robots\\.txt$|sitemap\\.xml$|wallet(?:-calendar)?\\.svg$|wonsnap-share\\.png$|(?:moneylog|wonsnap)-(?:180|192|512)\\.png$).*)"],
 };

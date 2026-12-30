@@ -6,8 +6,32 @@ import { getToday } from "@/lib/today";
 import { dashboardMetrics } from "@/lib/dashboard";
 import { loadTransactions } from "@/lib/supabase/transactions";
 import { loadFixedExpenses } from "@/lib/supabase/fixed-expenses";
-import { validEntry } from "@/lib/ledger";
+import { validDate, validEntry } from "@/lib/ledger";
+import { calendarMonth, validMonth } from "@/lib/calendar";
 import type { Transaction } from "@/types/transaction";
+
+export async function deleteTransactions(ids: string[], period: string): Promise<string | null> {
+  const monthly = validMonth(period);
+  if (typeof period !== "string" || (!monthly && !validDate(period)) ||
+      !Array.isArray(ids) || !ids.length || new Set(ids).size !== ids.length ||
+      ids.some(id => typeof id !== "string" || !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id))) {
+    return "삭제할 거래와 조회 기간을 확인해 주세요.";
+  }
+  const [client, user] = await Promise.all([authClient(true), currentUser()]);
+  if (!client || !user) return "로그인 상태를 확인해 주세요.";
+  const days = monthly ? calendarMonth(period + "-01").days : [period];
+  // PostgREST 요청 주소 길이를 제한하고, 확인 후 새로 등록된 거래는 제외한다.
+  for (let start = 0; start < ids.length; start += 100) {
+    const batch = ids.slice(start, start + 100);
+    const { error, count } = await client.from("transactions").delete({ count: "exact" })
+      .eq("user_id", user.id).gte("date", days[0]).lte("date", days[days.length - 1]).in("id", batch);
+    if (error || count !== batch.length) {
+      return "일부 거래가 변경됐거나 삭제되지 않았어요. 남은 내역을 확인해 주세요.";
+    }
+  }
+  revalidatePath("/transactions/[id]/edit", "page");
+  return null;
+}
 
 export async function changeTransaction(id: string | null, entry: Omit<Transaction, "id"> | null, payment?: Transaction): Promise<string | Transaction> {
   const client = await authClient(true);
