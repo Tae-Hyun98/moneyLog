@@ -81,13 +81,14 @@ export function DailyWallet({ metrics, start }: { metrics: DashboardMetrics; sta
   </section>;
   return <section className="@container rounded-[24px] bg-linear-to-br from-accent to-[#dceaff] p-5 sm:p-7 dark:to-[#10203a]">
     <button className="flex w-full items-center justify-between gap-2 text-left" aria-haspopup="dialog"
-      aria-label="오늘 더 쓸 수 있는 돈 계산 방법" onClick={() => dialog.current?.showModal()}>
+      onClick={() => dialog.current?.showModal()}>
       <span className={left < 0 ? "min-w-0 text-expense" : "min-w-0"}>
         <span className="flex items-center gap-1 font-semibold">{left < 0 ? "오늘 한도 초과" : "오늘 더 쓸 수 있는 돈"}<CircleHelp size={16}/></span>
         <strong className="mt-1 block break-all text-[min(12cqi,44px)] leading-tight tracking-[-0.045em]">
           {Math.abs(left).toLocaleString("ko-KR")}<span className="ml-1 text-[.64em]">원</span>
         </strong>
       </span>
+      <span className="sr-only">계산 방법</span>
       <Image src="/wallet.svg" alt="" width={100} height={90} className="h-auto w-[26%] max-w-24"/>
     </button>
     <div className="mt-5"><Meter spent={todaySpent} budget={cap}/></div>

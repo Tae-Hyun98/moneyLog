@@ -1,6 +1,36 @@
 import { expect, test } from "@playwright/test";
 import { focusManager, QueryClient, QueryObserver } from "@tanstack/react-query";
-import { createLedgerClient, periods, transactionsQuery, updateTransactions } from "../../src/lib/ledger-queries";
+import { createLedgerClient, periods, settingsQuery, transactionsQuery, updateTransactions } from "../../src/lib/ledger-queries";
+
+test("홈 첫 조회는 서버 결과를 사용하고 재조회와 계정·기간 불일치 시 API를 사용한다", async () => {
+  const original = globalThis.fetch;
+  const client = createLedgerClient();
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls++;
+    return Response.json({ owner: "a", rows: [{ id: "fresh" }] });
+  };
+  try {
+    const period = { owner: "a", end: "2027-01", rows: [] };
+    const rows = transactionsQuery("a", period.end, Promise.resolve(period));
+    const settings = settingsQuery("a", Promise.resolve({
+      owner: "a", expenses: [], budget: { owner: "a", values: {} },
+      preferences: { nickname: "", daily: null },
+    }));
+    await Promise.all([client.fetchQuery(rows), client.fetchQuery(settings)]);
+    expect(calls).toBe(0);
+    await client.invalidateQueries();
+    expect(await client.fetchQuery(rows)).toEqual([{ id: "fresh" }]);
+    for (const input of [{ ...period, owner: "b" }, { ...period, end: "2026-07" }, null]) {
+      client.clear();
+      expect(await client.fetchQuery(transactionsQuery("a", period.end, Promise.resolve(input)))).toEqual([{ id: "fresh" }]);
+    }
+    expect(calls).toBe(4);
+  } finally {
+    client.clear();
+    globalThis.fetch = original;
+  }
+});
 
 test("조회 구간 경계와 연도를 넘어도 월별 통계가 겹치지 않는다", () => {
   expect(periods("2027-01", "2027-01", true)).toEqual(["2027-01"]);

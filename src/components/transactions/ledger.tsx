@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { LoadingPanel } from "@/components/ui/loading";
 import { getToday } from "@/lib/today";
+import { documentUser, loadPeriod } from "@/lib/supabase/ledger-start";
+import { periods } from "@/lib/ledger-queries";
 import { validDate } from "@/lib/ledger";
 import { validMonth } from "@/lib/calendar";
 import { editorData } from "@/app/(dashboard)/transactions/editor-data";
@@ -26,5 +28,8 @@ async function LedgerData({ view, month, iso, id, title, date }: Pick<Props, "vi
     return <LedgerView view={view} {...data}/>;
   }
   const selected = validDate(date) && date.startsWith(month) && date <= iso ? date : "";
-  return <CachedLedger view={view} title={title} today={iso} month={month} date={selected}/>;
+  const user = view === "dashboard" ? await documentUser() : null;
+  const [end] = periods(iso.slice(0, 7), month, false);
+  const initial = user ? loadPeriod(user, end).catch(() => null) : undefined;
+  return <CachedLedger initial={initial} view={view} title={title} today={iso} month={month} date={selected}/>;
 }

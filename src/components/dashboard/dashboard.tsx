@@ -64,7 +64,7 @@ export function Dashboard({ demo, today, rows, expenses, totals }: Props) {
       <section className="surface">
         <div className="flex items-center justify-between">
           <h2>오늘 지출</h2>
-          <Link prefetch={false} className="text-link flex items-center text-sm" href={listUrl + "&type=expense&date=" + today}>전체 보기<ChevronRight size={16}/></Link>
+          <Link prefetch={false} className="text-link flex items-center text-sm" href={listUrl + "&type=expense&date=" + today}>오늘 지출 전체 보기<ChevronRight size={16}/></Link>
         </div>
         <TransactionList today={today} rows={rows.filter(t => t.date === today && t.amount < 0).slice(0, 3)} empty="첫 지출을 기록해 보세요."/>
       </section>
@@ -107,7 +107,7 @@ export function Dashboard({ demo, today, rows, expenses, totals }: Props) {
     <section className="surface">
       <div className="mb-1 flex items-center justify-between">
         <h2>{Number(month.slice(-2))}월 최근 거래</h2>
-        <Link prefetch={false} className="text-link text-sm" href={listUrl + "&view=month"}>전체 보기</Link>
+        <Link prefetch={false} className="text-link text-sm" href={listUrl + "&view=month"}>월 거래 전체 보기</Link>
       </div>
       <TransactionList today={today} rows={recent}/>
     </section>

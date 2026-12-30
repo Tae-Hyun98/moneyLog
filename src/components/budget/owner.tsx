@@ -15,10 +15,11 @@ type Account = {
 };
 export const BudgetOwner = createContext<Account | null>(null);
 
-export function AccountProvider({ month, owner, preferences, children }: {
+export function AccountProvider({ initial, month, owner, preferences, children }: {
+  initial?: import("@/lib/ledger-queries").InitialSettings;
   month: string; owner: string; preferences: Preferences | null; children: ReactNode;
 }) {
-  const { data, isPending, isError, refetch } = useQuery(settingsQuery(owner));
+  const { data, isPending, isError, refetch } = useQuery(settingsQuery(owner, initial));
   const client = useQueryClient();
   const hasBills = data?.expenses?.some(item => !item.month || item.month === month);
   useEffect(() => {

@@ -22,6 +22,17 @@ export function createLedgerClient() {
 }
 
 type Settings = { budget: BudgetSource; expenses: FixedExpense[] | null; preferences: Preferences };
+export type InitialSettings = Promise<(Settings & { owner: string }) | null>;
+export type InitialPeriod = Promise<{ owner: string; end: string; rows: Transaction[] } | null>;
+
+// 최초 요청만 서버가 시작한 조회를 이어받는다. 저장 후 갱신과 탭 복귀에는 재사용하지 않는다.
+const consumed = new WeakSet<Promise<unknown>>();
+async function takeInitial<T extends { owner: string }>(owner: string, initial: Promise<T | null>) {
+  if (consumed.has(initial)) return null;
+  consumed.add(initial);
+  const result = await Promise.resolve(initial).catch(() => null);
+  return result?.owner === owner ? result : null;
+}
 type Plan = { plan: MonthlyPlan; revision: string | null };
 
 async function read<T>(owner: string, query: string, signal: AbortSignal, client: QueryClient) {
@@ -35,9 +46,12 @@ async function read<T>(owner: string, query: string, signal: AbortSignal, client
   return result;
 }
 
-export const settingsQuery = (owner: string) => queryOptions({
+export const settingsQuery = (owner: string, initial?: InitialSettings) => queryOptions({
   queryKey: ["settings", owner],
-  queryFn: ({ signal, client }) => read<Settings>(owner, "", signal, client),
+  queryFn: async context => {
+    const result = initial && !context.client.getQueryData(context.queryKey) ? await takeInitial(owner, initial) : null;
+    return result ?? read<Settings>(owner, "", context.signal, context.client);
+  },
   enabled: !!owner,
 });
 
@@ -47,10 +61,13 @@ export const planQuery = (owner: string) => queryOptions({
   enabled: !!owner,
 });
 
-export const transactionsQuery = (owner: string, end: string) => queryOptions({
+export const transactionsQuery = (owner: string, end: string, initial?: InitialPeriod) => queryOptions({
   queryKey: ["transactions", owner, end],
-  queryFn: async ({ signal, client }) =>
-    (await read<{ rows: Transaction[] }>(owner, "?month=" + end, signal, client)).rows,
+  queryFn: async context => {
+    const result = initial && !context.client.getQueryData(context.queryKey) ? await takeInitial(owner, initial) : null;
+    if (result?.end === end) return result.rows;
+    return (await read<{ rows: Transaction[] }>(owner, "?month=" + end, context.signal, context.client)).rows;
+  },
 });
 
 // 이번 달을 기준으로 겹치지 않는 6개월 단위를 사용해 통계와 자주 쓰는 거래를 공유한다.

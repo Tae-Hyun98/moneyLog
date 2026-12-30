@@ -14,7 +14,8 @@ test("첫 통계 조회에서 스켈레톤을 최소 0.4초 유지한다", async
   });
   await page.goto("/statistics");
   await expect(page.getByRole("group", { name: "월별 조회" })).toBeVisible();
-  const elapsed = await page.evaluate(() => performance.getEntriesByName("stats-loading")[0]?.duration);
+  await page.waitForFunction(() => performance.getEntriesByName("stats-loading").length > 0);
+  const elapsed = await page.evaluate(() => performance.getEntriesByName("stats-loading")[0].duration);
   expect(elapsed).toBeGreaterThanOrEqual(400);
 });
 
