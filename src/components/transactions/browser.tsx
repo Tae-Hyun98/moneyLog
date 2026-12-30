@@ -7,18 +7,18 @@ import { Plus, Download, Search, SlidersHorizontal } from "lucide-react";
 import { isSample } from "@/lib/demo";
 import { transactionCsv } from "@/lib/transaction-csv";
 import { calendarMonth } from "@/lib/calendar";
-import type { Transaction } from "@/types/transaction";
+import type { DeleteTransactions, Transaction } from "@/types/transaction";
 import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Select } from "@/components/ui/select";
 import { categories } from "@/lib/ledger";
 import { won } from "@/lib/money";
 import { DayStrip } from "./day-strip";
-import { TransactionList } from "./list";
+import { SelectableList } from "./selectable-list";
 
-type Props = { transactions: Transaction[]; today: string; month: string };
+type Props = { transactions: Transaction[]; today: string; month: string; remove: DeleteTransactions };
 
-export function TransactionBrowser({ transactions, today, month }: Props) {
+export function TransactionBrowser({ transactions, today, month, remove }: Props) {
   const params = useSearchParams();
   const [query, setQuery] = useState("");
   const [downloadError, setDownloadError] = useState(false);
@@ -126,12 +126,12 @@ export function TransactionBrowser({ transactions, today, month }: Props) {
       </button>
     </div>
     {downloadError && <p role="alert" className="mt-3 text-expense">CSV 파일을 만들지 못했습니다. 다시 시도해 주세요.</p>}
-    <div className="mt-5 mb-2 flex flex-wrap items-center justify-between gap-2">
+    <SelectableList key={JSON.stringify([month, view, date, type, category, query])} rows={rows} today={today}
+      period={date || month} remove={remove} filtered={!!query || filters.length > 0}
+      empty={date && !query && !filters.length ? "이날은 아직 기록이 없어요." : undefined}
+      add={<TransactionTrigger target={{ month, date }} className="action mt-5 min-h-13 w-full max-md:sticky max-md:bottom-[calc(5.75rem+env(safe-area-inset-bottom))] md:w-auto"><Plus size={18}/>{date ? Number(date.slice(-2)) + "일 지출 기록" : "거래 기록"}</TransactionTrigger>}>
       <h2 className="break-all">{type === "수입" ? "수입 " + won(rows.reduce((sum, row) => sum + row.amount, 0)) : "지출 " + won(cost)}</h2>
       {date !== today && <button className="text-link text-sm" onClick={() => setDate(today)}>오늘</button>}
-    </div>
-    <TransactionList rows={rows} today={today} filtered={!!query || filters.length > 0}
-      empty={date && !query && !filters.length ? "이날은 아직 기록이 없어요." : undefined}/>
-    <TransactionTrigger target={{ month, date }} className="action mt-5 min-h-13 w-full max-md:sticky max-md:bottom-[calc(5.75rem+env(safe-area-inset-bottom))] md:w-auto"><Plus size={18}/>{date ? Number(date.slice(-2)) + "일 지출 기록" : "거래 기록"}</TransactionTrigger>
+    </SelectableList>
   </>;
 }

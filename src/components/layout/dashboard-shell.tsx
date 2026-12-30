@@ -14,10 +14,10 @@ import { ThemeButton } from "@/components/layout/theme";
 import { InstallProvider } from "@/components/layout/install-app";
 
 export default async function DashboardShell({ children }: { children: React.ReactNode }) {
-  const user = await currentUser();
+  const [user, today] = await Promise.all([currentUser(), getToday()]);
   if (authConfig() && !user) redirect("/login");
   return <AccountProvider owner={user?.id ?? ""} preferences={user?.preferences ?? null} key={user?.id ?? "demo"}>
-    <TransactionProvider today={(await getToday()).iso}>
+    <TransactionProvider today={today.iso}>
     <aside className="app-navigation fixed z-20 md:overflow-y-auto md:bg-card md:inset-y-0 md:w-56 md:border-r">
       <div className="hidden h-16 items-center px-7 md:flex"><Brand/></div>
       <Suspense><Navigation/></Suspense>

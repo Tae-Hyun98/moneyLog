@@ -1,3 +1,5 @@
+export type DeleteTransactions = (ids: string[], period: string) => Promise<string | null>;
+
 export type SaveTransaction = (
   id: string | null, entry: Omit<Transaction, "id"> | null, payment?: Transaction,
 ) => Promise<string | null>;

@@ -1,0 +1,52 @@
+import { expect, test } from "@playwright/test";
+
+test("선택 삭제를 취소하고 다시 실행해도 선택한 거래만 삭제한다", async ({ page }) => {
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await page.goto("/transactions?view=month");
+  await button("삭제").click();
+  const all = page.getByRole("checkbox", { name: "전체 선택" });
+  await all.check();
+  await button("취소").click();
+  await expect(all).toHaveCount(0);
+  await button("삭제").click();
+  await expect(all).not.toBeChecked();
+  await all.check();
+  await expect(button("7건 선택 삭제")).toBeEnabled();
+  await all.uncheck();
+  await expect(button("0건 선택 삭제")).toBeDisabled();
+  await page.getByRole("checkbox", { name: /점심 식사/ }).check();
+  await page.getByRole("checkbox", { name: /디자인 외주/ }).check();
+  await button("2건 선택 삭제").click();
+  const dialog = page.getByRole("dialog", { name: "거래 2건을 삭제할까요?" });
+  await expect(dialog).toContainText("350,000원");
+  await expect(dialog).toContainText("12,500원");
+  await dialog.getByRole("button", { name: "취소" }).click();
+  await expect(page.getByRole("checkbox", { name: /점심 식사/ })).toBeChecked();
+  await button("2건 선택 삭제").click();
+  await button("삭제하기").click();
+  await expect(page.getByText("2건을 삭제했어요.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("12월 · 거래 5건")).toBeVisible();
+  await expect(page.getByText("점심 식사")).toHaveCount(0);
+  await expect(page.getByText("디자인 외주")).toHaveCount(0);
+  await expect(page.getByText("마트 장보기")).toBeVisible();
+});
+
+test("모두 삭제는 필터 결과와 현재 월만 대상으로 한다", async ({ page }) => {
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await page.goto("/transactions?view=month&category=식비");
+  await button("삭제").click();
+  await button("모두 삭제").click();
+  await expect(page.getByRole("dialog")).toContainText("2026-12 · 검색·필터 결과 중 2건");
+  await button("삭제하기").click();
+  await expect(page.getByText("12월 · 거래 0건")).toBeVisible();
+  await button("초기화").click();
+  await expect(page.getByText("12월 · 거래 5건")).toBeVisible();
+  await button("삭제").click();
+  await button("모두 삭제").click();
+  await expect(page.getByRole("dialog")).toContainText("거래 5건을 삭제할까요?");
+  await button("삭제하기").click();
+  await expect(page.getByText("12월 · 거래 0건")).toBeVisible();
+  await button("이전 달").click();
+  await expect(page.getByText("월 지출 예시")).toBeVisible();
+});

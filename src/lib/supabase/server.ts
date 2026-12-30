@@ -50,8 +50,7 @@ export async function masterAccount() {
 }
 
 export const currentUser = cache(async () => {
-  const client = await authClient();
-  const master = await masterAccount();
+  const [client, master] = await Promise.all([authClient(), masterAccount()]);
   if (!client || !master) return null;
   const { data, error } = await client.auth.getUser();
   return !error && data.user?.id === master.uid ? {
@@ -59,3 +58,5 @@ export const currentUser = cache(async () => {
     id: master.uid, username: master.username, preferences: readPreferences(data.user.user_metadata),
   } : null;
 });
+
+export type VerifiedUser = NonNullable<Awaited<ReturnType<typeof currentUser>>>;

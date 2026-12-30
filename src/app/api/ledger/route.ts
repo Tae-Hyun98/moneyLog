@@ -18,7 +18,7 @@ export async function GET(request: Request) {
     if (!validMonth(month) || month > (await getToday()).iso.slice(0, 7)) {
       return new Response(null, { status: 400, headers });
     }
-    const rows = await loadTransactions(month, "statistics");
+    const rows = await loadTransactions(month, "statistics", undefined, user);
     if (!rows) return new Response(null, { status: 503, headers });
     return Response.json({ owner, rows }, { headers });
   }
@@ -31,6 +31,6 @@ export async function GET(request: Request) {
     if (error || (data && planError(data))) return new Response(null, { status: 503, headers });
     return Response.json({ owner, plan: data ?? emptyPlan, revision: data?.revision ?? null }, { headers });
   }
-  const [budget, expenses] = await Promise.all([loadBudgets(owner), loadFixedExpenses()]);
+  const [budget, expenses] = await Promise.all([loadBudgets(owner), loadFixedExpenses(user)]);
   return Response.json({ owner, budget, expenses, preferences: user.preferences }, { headers });
 }

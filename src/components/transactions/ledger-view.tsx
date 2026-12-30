@@ -11,7 +11,7 @@ import Link from "next/link";
 import { CloseTransaction, OpenTransaction } from "./trigger";
 import { TransactionDialog } from "./transaction-dialog";
 import { useContext, useEffect, useState, useSyncExternalStore } from "react";
-import { changeTransaction } from "@/app/(dashboard)/transactions/actions";
+import { changeTransaction, deleteTransactions } from "@/app/(dashboard)/transactions/actions";
 import { Dashboard } from "@/components/dashboard/dashboard";
 import { expenseError, planKey, type FixedExpense } from "@/lib/monthly-plan";
 import { Schedule } from "@/components/dashboard/outlook";
@@ -24,7 +24,7 @@ import { Title } from "@/components/layout/title";
 import { demoKey, isSample, readDemo, type Demo } from "@/lib/demo";
 import { useDemoReady } from "./use-demo-ready";
 import { summarize } from "@/lib/ledger";
-import type { SaveTransaction, Transaction } from "@/types/transaction";
+import type { DeleteTransactions, SaveTransaction, Transaction } from "@/types/transaction";
 import { TransactionBrowser } from "./browser";
 import { Editor } from "./editor";
 
@@ -115,7 +115,28 @@ export function LedgerView(props: Props) {
     await updateTransactions(client, account.owner, result, entry === null);
     return null;
   };
-  if (props.rows !== null) return <Content {...props} entries={props.rows} save={save}/>;
+  const remove: DeleteTransactions = async (ids, period) => {
+    if (!account) return "로그인 상태를 확인해 주세요.";
+    const filter = { queryKey: ["transactions", account.owner] };
+    try {
+      const message = await deleteTransactions(ids, period);
+      if (message) {
+        await client.invalidateQueries(filter);
+        return message;
+      }
+      const deleted = new Set(ids);
+      for (const [queryKey, rows] of client.getQueriesData<Transaction[]>(filter)) {
+        if (!rows?.some(row => deleted.has(row.id))) continue;
+        await client.cancelQueries({ queryKey, exact: true });
+        client.setQueryData<Transaction[]>(queryKey, current => current?.filter(row => !deleted.has(row.id)));
+      }
+      return null;
+    } catch {
+      await client.invalidateQueries(filter);
+      return "삭제 결과를 확인하지 못했어요. 남은 거래를 확인해 주세요.";
+    }
+  };
+  if (props.rows !== null) return <Content {...props} entries={props.rows} save={save} remove={remove}/>;
   return <DemoLedger {...props}/>;
 }
 
@@ -170,6 +191,12 @@ function DemoLedger(props: Props) {
   };
   const entries = demo.rows.filter(row => demo.showSamples || !isSample(row.id))
     .sort((a, b) => b.date.localeCompare(a.date));
+  const remove: DeleteTransactions = async (ids, period) => {
+    const deleted = new Set(ids);
+    const rows = demo.rows.filter(row => !deleted.has(row.id) || !row.date.startsWith(period));
+    if (demo.rows.length - rows.length !== ids.length) return "거래가 변경됐어요. 다시 선택해 주세요.";
+    return write({ ...demo, rows });
+  };
 
   let expenses: FixedExpense[] | null = null;
   try {
@@ -178,7 +205,7 @@ function DemoLedger(props: Props) {
   } catch { /* 고정비를 읽지 못해도 거래 내역은 표시합니다. */ }
   return <>
     {props.title && <Title today={props.today} title={props.title} month={props.month} current={props.today.slice(0, 7)}/>}
-    <Content {...props} expenses={expenses} entries={entries} save={save}/>
+    <Content {...props} expenses={expenses} entries={entries} save={save} remove={remove}/>
     {props.view !== "manage" && props.view !== "edit" && props.view !== "new" && (
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span>데모 거래는 이 브라우저에만 저장됩니다.</span>
@@ -194,7 +221,7 @@ function DemoLedger(props: Props) {
 }
 
 type ContentProps = Props & {
-  entries: Transaction[]; save: SaveTransaction;
+  entries: Transaction[]; save: SaveTransaction; remove: DeleteTransactions;
 };
 
 function Content(props: ContentProps) {
@@ -224,14 +251,14 @@ function ScheduleLink({ reserved }: { reserved?: number }) {
   </Link>;
 }
 
-function LedgerBody({ previewStatus, view, today, month, date, entries, id, save, rows, expenses }: ContentProps) {
+function LedgerBody({ previewStatus, view, today, month, date, entries, id, save, remove, rows, expenses }: ContentProps) {
   const close = useContext(CloseTransaction);
   if (view === "manage") return <ScheduleLink reserved={expenses ? dashboardMetrics(entries, expenses, today, null).reserved : undefined}/>;
   if (view === "scheduled") return expenses
     ? <Schedule metrics={dashboardMetrics(entries, expenses, today, null)} expense={summarize(entries, today).expense} today={today} save={save}/>
     : <p role="alert">일정을 불러오지 못했습니다. 다시 시도해 주세요.</p>;
   if (view === "list") return <div className="surface"><TransactionBrowser transactions={entries.filter(row => row.date.startsWith(month))}
-    today={today} month={month}/></div>;
+    today={today} month={month} remove={remove}/></div>;
   if (view === "new" || view === "edit") {
     const item = entries.find(row => row.id === id);
     if (view === "edit" && !item) {

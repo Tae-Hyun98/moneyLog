@@ -1,14 +1,14 @@
 import { redirect } from "next/navigation";
-import { authClient, currentUser } from "./server";
+import { authClient, currentUser, type VerifiedUser } from "./server";
 import { monthKey } from "@/lib/ledger";
 import type { Transaction } from "@/types/transaction";
 
 type TransactionScope = "list" | "dashboard" | "statistics" | "frequent" | "new" | "edit";
 
-export async function loadTransactions(month: string, view: TransactionScope, id?: string) {
+export async function loadTransactions(month: string, view: TransactionScope, id?: string, verified?: VerifiedUser) {
   const client = await authClient();
   if (!client) return null;
-  const user = await currentUser();
+  const user = verified ?? await currentUser();
   if (!user) redirect("/login");
   const rows: Transaction[] = [];
   if (view === "new") return rows;

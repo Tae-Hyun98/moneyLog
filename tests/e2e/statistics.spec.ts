@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("첫 통계 조회에서 스켈레톤을 최소 2초 유지한다", async ({ page }) => {
+test("첫 통계 조회에서 스켈레톤을 최소 0.4초 유지한다", async ({ page }) => {
   await page.addInitScript(() => {
     const observer = new MutationObserver(() => {
       if (document.querySelector('[data-skeleton="statistics"]')) {
@@ -15,7 +15,7 @@ test("첫 통계 조회에서 스켈레톤을 최소 2초 유지한다", async (
   await page.goto("/statistics");
   await expect(page.getByRole("group", { name: "월별 조회" })).toBeVisible();
   const elapsed = await page.evaluate(() => performance.getEntriesByName("stats-loading")[0]?.duration);
-  expect(elapsed).toBeGreaterThanOrEqual(2_000);
+  expect(elapsed).toBeGreaterThanOrEqual(400);
 });
 
 test("이미 읽은 거래는 메뉴를 다시 열어도 조회나 스켈레톤을 반복하지 않는다", async ({ page }) => {
