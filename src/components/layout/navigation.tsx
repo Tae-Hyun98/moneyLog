@@ -30,7 +30,7 @@ export function Navigation() {
         <Icon size={25} aria-hidden/><span className="max-md:sr-only">{title}</span>
       </TransactionTrigger>;
       const href = validMonth(month) && url !== "/settings" ? monthLink(url, month) : url;
-      return <Link key={url} href={href} prefetch={active || href !== url ? false : undefined} aria-label={title} aria-current={active ? "page" : undefined}
+      return <Link key={url} href={href} prefetch={active || href !== url ? false : url === "/settings" ? true : undefined} aria-label={title} aria-current={active ? "page" : undefined}
         className="flex min-h-13 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-[20px] text-xs font-medium text-muted-foreground hover:bg-hover hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:font-bold aria-[current=page]:text-primary md:min-h-12 md:flex-row md:justify-start md:gap-3 md:rounded-xl md:px-4 md:text-base">
         <Icon size={22} strokeWidth={active ? 2.5 : 1.9} aria-hidden/>
         <span>{title}</span>

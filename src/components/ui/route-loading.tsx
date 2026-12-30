@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { LoadingPanel } from "./loading";
+import { LoadingDots, LoadingPanel } from "./loading";
 
 export function RouteLoading() {
   const path = usePathname();
@@ -9,7 +9,7 @@ export function RouteLoading() {
   if (path === "/transactions/new") return <LoadingPanel view="new"/>;
   if (path.endsWith("/edit")) return <LoadingPanel view="edit"/>;
   if (path === "/statistics") return <LoadingPanel view="statistics" toolbar/>;
-  if (path === "/settings" || path === "/manage") return <LoadingPanel view="settings"/>;
+  if (path === "/settings" || path === "/manage") return <h1 className="flex min-h-11 items-center gap-2">설정 <LoadingDots/></h1>;
   if (path === "/plan") return <LoadingPanel view="plan"/>;
   if (path === "/scheduled") return <div className="mx-auto w-full max-w-2xl space-y-5">
     <div className="h-11 w-40 rounded-xl bg-foreground/10 motion-safe:animate-pulse"/>

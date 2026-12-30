@@ -1,18 +1,18 @@
 "use client";
-
+import { LoadingDots } from "@/components/ui/loading";
 import { useRef, useState } from "react";
 import { UserRound } from "lucide-react";
 import { usePreferences } from "./preferences";
 
 export function Profile({ username }: { username?: string }) {
-  const { nickname, save } = usePreferences();
+  const { nickname, save, ready } = usePreferences();
   const dialog = useRef<HTMLDialogElement>(null);
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
   const name = nickname || username || "체험 사용자";
   return <div className="flex items-center gap-4 rounded-3xl bg-accent p-5">
     <span className="grid size-12 shrink-0 place-items-center rounded-full bg-card text-primary"><UserRound/></span>
-    <div className="min-w-0 flex-1"><h2 className="break-all">{name}</h2><p className="hint">{username ? "로그인 계정" : "체험 계정"}</p></div>
+    <div className="min-w-0 flex-1"><h2 className="break-all">{ready ? name : <LoadingDots/>}</h2><p className="hint">{username ? "로그인 계정" : "체험 계정"}</p></div>
     <button className="text-link" onClick={() => { setMessage(""); dialog.current?.showModal(); }}>프로필</button>
     <dialog ref={dialog} onClose={event => event.currentTarget.querySelector("form")?.reset()} className="sheet" aria-label="프로필 변경">
       <h2>프로필</h2>

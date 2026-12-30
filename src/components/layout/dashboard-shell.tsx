@@ -16,7 +16,7 @@ import { InstallProvider } from "@/components/layout/install-app";
 export default async function DashboardShell({ children }: { children: React.ReactNode }) {
   const [user, today] = await Promise.all([currentUser(), getToday()]);
   if (authConfig() && !user) redirect("/login");
-  return <AccountProvider owner={user?.id ?? ""} preferences={user?.preferences ?? null} key={user?.id ?? "demo"}>
+  return <AccountProvider month={today.iso.slice(0, 7)} owner={user?.id ?? ""} preferences={user?.preferences ?? null} key={user?.id ?? "demo"}>
     <TransactionProvider today={today.iso}>
     <aside className="app-navigation fixed z-20 md:overflow-y-auto md:bg-card md:inset-y-0 md:w-56 md:border-r">
       <div className="hidden h-16 items-center px-7 md:flex"><Brand/></div>

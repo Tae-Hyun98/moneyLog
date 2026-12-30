@@ -79,7 +79,16 @@ test("소비 통계에서 뒤로 가면 선택한 월과 통계를 함께 복원
 
 test("설정에서 예산과 고정지출 메뉴를 바로 사용할 수 있다", async ({ page }) => {
   await page.goto("/settings");
-  await expect(page.getByRole("button", { name: /^월 예산/ })).toBeEnabled();
+  await expect(page.getByRole("heading", { name: "화면 모드" })).toBeVisible();
+  await expect(page.locator("[data-skeleton]")).toHaveCount(0);
+  const budget = page.getByRole("button", { name: /^월 예산/ });
+  await expect(budget).toBeEnabled();
+  const amount = page.getByLabel("예산 금액 (원)");
+  await expect(amount).toHaveCount(0);
+  await budget.click();
+  await expect(amount).toBeVisible();
+  await page.getByRole("button", { name: "예산 설정 닫기" }).click();
+  await expect(amount).toHaveCount(0);
   await page.getByRole("link", { name: /^월 고정지출/ }).click();
   await expect(page).toHaveURL(/\/scheduled$/);
 });
