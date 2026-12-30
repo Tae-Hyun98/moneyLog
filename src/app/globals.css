@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @custom-variant dark (&:is(.dark *));
 
+@keyframes loading-dot {
+  0%, 60%, 100% { opacity: 0.3; }
+  30% { opacity: 1; }
+}
+
 :root {
   --background: #f4f6f9;
   --foreground: #11213a;

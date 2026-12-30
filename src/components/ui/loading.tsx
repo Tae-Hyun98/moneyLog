@@ -1,10 +1,21 @@
 import { DashboardSkeleton } from "@/components/dashboard/dashboard-skeleton";
-import { SettingsSkeleton } from "@/components/layout/settings-skeleton";
 import { PlanSkeleton, ScheduleSkeleton } from "@/components/plan/plan-skeleton";
 import { StatisticsSkeleton } from "@/components/statistics/statistics-skeleton";
 import { Bar, Pair, Rows, Tabs } from "./skeleton";
 import type { Screen } from "@/components/transactions/ledger-view";
 import { ListSkeleton } from "./list-skeleton";
+
+export function LoadingDots() {
+  return <span role="status" className="inline-flex items-center align-middle text-muted-foreground">
+    <span aria-hidden className="inline-flex flex-nowrap items-center gap-1">
+      {[0, 150, 300].map(delay => (
+        <span key={delay} className="size-1 shrink-0 rounded-full bg-current motion-safe:animate-[loading-dot_1.05s_ease-in-out_infinite]"
+          style={{ animationDelay: `${delay}ms` }}/>
+      ))}
+    </span>
+    <span className="sr-only">불러오는 중</span>
+  </span>;
+}
 
 export function LoadingStatus({ label }: { label: string }) {
   return <div role="status" className="flex min-h-11 w-full min-w-0 items-center">
@@ -28,17 +39,18 @@ export function LoadingToolbar({ home = false }: { home?: boolean }) {
   </div>;
 }
 
-type View = Screen | "settings" | "plan" | "login";
+type View = Screen | "plan" | "login";
 
 const labels: Record<View, string> = {
   dashboard: "홈", list: "거래 내역", statistics: "소비 통계", scheduled: "월 고정지출",
-  manage: "결제 예정액", settings: "설정", plan: "지출 계획과 급여", login: "로그인",
+  manage: "결제 예정액", plan: "지출 계획과 급여", login: "로그인",
   edit: "거래 상세", new: "빠른 기록",
 };
 
 export function LoadingPanel({ view = "dashboard", toolbar, modal, label, past }: {
   view?: View; toolbar?: boolean; modal?: boolean; label?: string; past?: boolean;
 }) {
+  if (view === "manage") return <div className="menu-row">월 고정지출<LoadingDots/></div>;
   if (view === "edit" || view === "new") return <div className={modal ? "" : "quick-entry surface mx-auto w-full max-w-lg"}>
     <EditorSkeleton detail={view === "edit"}/>
   </div>;
@@ -49,10 +61,8 @@ export function LoadingPanel({ view = "dashboard", toolbar, modal, label, past }
       <div aria-hidden className="space-y-6 motion-safe:animate-pulse">
         {view === "dashboard" && <DashboardSkeleton past={past}/>}
         {view === "list" && <ListSkeleton><Rows count={3}/></ListSkeleton>}
-        {view === "manage" && <Rows count={1}/>}
         {view === "statistics" && <StatisticsSkeleton/>}
         {view === "scheduled" && <ScheduleSkeleton/>}
-        {view === "settings" && <SettingsSkeleton/>}
         {view === "plan" && <PlanSkeleton/>}
         {view === "login" && <LoginSkeleton/>}
       </div>

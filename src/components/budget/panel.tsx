@@ -5,12 +5,16 @@ import { CalendarRange, Pencil, X } from "lucide-react";
 import { usageLabel, won } from "@/lib/money";
 import { BudgetEditor } from "./editor";
 import { useBudget } from "./use-budget";
-import { LoadingStatus } from "@/components/ui/loading";
+import { LoadingDots, LoadingStatus } from "@/components/ui/loading";
 
 export function BudgetPanel({ month, currentMonth = month, spent, menu = false }: { menu?: boolean; month: string; currentMonth?: string; spent?: number }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const [session, setSession] = useState(0);
+  const [editing, setEditing] = useState(false);
+  function openEditor() {
+    setEditing(true);
+    dialog.current?.showModal();
+  }
   const [message, setMessage] = useState("");
   const { amount: base, status } = useBudget("default");
   const { amount: override } = useBudget(month);
@@ -21,10 +25,10 @@ export function BudgetPanel({ month, currentMonth = month, spent, menu = false }
     return <p role="alert" className="text-expense">계정 예산을 불러오지 못했습니다. 새로고침해 주세요.</p>;
   }
   if (base === undefined || override === undefined) {
-    if (menu) return <button className="menu-row" disabled aria-busy="true">
+    if (menu) return <div className="@container"><button className="menu-row" disabled aria-busy="true">
       <span><CalendarRange/></span>월 예산
-      <span className="h-4 w-20 rounded bg-foreground/10 motion-safe:animate-pulse"><span className="sr-only">금액 조회 중</span></span>
-    </button>;
+      <LoadingDots/>
+    </button></div>;
     return <LoadingStatus label="예산을 불러오는 중이에요"/>;
   }
 
@@ -35,13 +39,13 @@ export function BudgetPanel({ month, currentMonth = month, spent, menu = false }
 
   return (
     <div className="@container">
-      {menu ? <button className="menu-row" type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+      {menu ? <button className="menu-row" type="button" aria-haspopup="dialog" onClick={openEditor}>
         <span><CalendarRange/></span>월 예산<span className="max-w-[55%] break-all text-right text-sm">{budget ? won(budget) : "설정하기"}</span>
       </button> : <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2>{summary ? (remaining < 0 ? "초과 지출" : "남은 월 예산") : title}</h2>
         <button type="button" aria-haspopup="dialog" className={budget ? "text-link min-h-11 text-sm" : "action"}
-          onClick={() => dialog.current?.showModal()}>
+          onClick={openEditor}>
           {budget ? <span className="inline-flex items-center gap-2"><Pencil size={15}/>예산 수정</span> : "예산 설정하기"}
         </button>
       </div>
@@ -73,7 +77,7 @@ export function BudgetPanel({ month, currentMonth = month, spent, menu = false }
         ref={dialog}
         aria-labelledby={titleId}
         className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border bg-card text-foreground shadow-xl backdrop:bg-black/50"
-        onClose={() => setSession(previous => previous + 1)}
+        onClose={() => setEditing(false)}
       >
         <div className="p-5 sm:p-6">
           <div className="mb-5 flex items-center justify-between">
@@ -83,11 +87,11 @@ export function BudgetPanel({ month, currentMonth = month, spent, menu = false }
               <X size={20}/>
             </button>
           </div>
-          <BudgetEditor key={session} month={month} currentMonth={currentMonth} custom={override !== null || month !== currentMonth}
+          {editing && <BudgetEditor month={month} currentMonth={currentMonth} custom={override !== null || month !== currentMonth}
             close={notice => {
               setMessage(notice ?? "");
               dialog.current?.close();
-            }}/>
+            }}/>}
         </div>
       </dialog>
     </div>

@@ -1,11 +1,11 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { settingsQuery } from "@/lib/ledger-queries";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { settingsQuery, transactionsQuery } from "@/lib/ledger-queries";
 import { PreferencesProvider } from "@/components/layout/preferences";
 import type { Preferences } from "@/lib/preferences";
 import type { FixedExpense } from "@/lib/monthly-plan";
-import { createContext, type ReactNode } from "react";
+import { createContext, useEffect, type ReactNode } from "react";
 import type { BudgetSource } from "@/lib/supabase/budgets";
 
 type Account = {
@@ -15,10 +15,16 @@ type Account = {
 };
 export const BudgetOwner = createContext<Account | null>(null);
 
-export function AccountProvider({ owner, preferences, children }: {
-  owner: string; preferences: Preferences | null; children: ReactNode;
+export function AccountProvider({ month, owner, preferences, children }: {
+  month: string; owner: string; preferences: Preferences | null; children: ReactNode;
 }) {
   const { data, isPending, isError, refetch } = useQuery(settingsQuery(owner));
+  const client = useQueryClient();
+  const hasBills = data?.expenses?.some(item => !item.month || item.month === month);
+  useEffect(() => {
+    if (owner && hasBills) void client.prefetchQuery(transactionsQuery(owner, month));
+  }, [client, owner, month, hasBills]);
+
   const account: Account | null = owner ? {
     owner, values: data?.budget.values ?? (isPending ? "loading" : "error"),
     expenses: data?.expenses ?? null,

@@ -1,5 +1,5 @@
 "use client";
-
+import { LoadingDots } from "@/components/ui/loading";
 import { dailyWallet, type DashboardMetrics } from "@/lib/dashboard";
 import Image from "next/image";
 import { CircleHelp, Wallet, X } from "lucide-react";
@@ -55,13 +55,13 @@ function DailyForm({ done }: { done: () => void }) {
 }
 
 export function DailyButton() {
-  const { daily } = usePreferences();
+  const { daily, ready } = usePreferences();
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   return <>
     <button type="button" aria-haspopup="dialog" onClick={() => { setOpen(true); dialog.current?.showModal(); }}
       className="menu-row">
-      <span><Wallet/></span>하루 한도<span className="max-w-[52%] break-all text-sm">{daily ? won(daily) + " 이내" : "자동 계산"}</span>
+      <span><Wallet/></span>하루 한도<span className="max-w-[52%] break-all text-sm">{!ready ? <LoadingDots/> : daily ? won(daily) + " 이내" : "자동 계산"}</span>
     </button>
     <dialog ref={dialog} className="sheet" aria-label="하루 한도 설정" onClose={() => setOpen(false)}>
       <button className="icon absolute top-2 right-2" aria-label="닫기" onClick={() => dialog.current?.close()}><X size={20}/></button>
